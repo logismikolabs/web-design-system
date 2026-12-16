@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>web-design-system: 150+ Web Components for Websites and Web Apps | Logismiko Labs</title>
+  <meta name="description" content="Zero-dependency web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections on brand tokens. Framework-free Custom Elements." />
+  <meta name="author" content="Logismiko Labs" />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="canonical" href="https://logismikolabs.github.io/web-design-system/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="web-design-system: Logismiko Labs" />
+  <meta property="og:title" content="web-design-system: 150+ Web Components for Websites and Web Apps" />
+  <meta property="og:description" content="Zero-dependency Custom Elements on Logismiko Labs brand tokens: forms, overlays, navigation, data display, layout, and page sections." />
+  <meta property="og:url" content="https://logismikolabs.github.io/web-design-system/" />
+  <meta property="og:image" content="https://logismikolabs.github.io/web-design-system/assets/social-preview.jpg" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="web-design-system: 150+ Web Components for Websites and Web Apps" />
+  <meta name="twitter:description" content="Zero-dependency web components on brand tokens. Try the live demos." />
+  <meta name="twitter:image" content="https://logismikolabs.github.io/web-design-system/assets/social-preview.jpg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./assets/components/tokens.css" />
+  <style>
+    .demo-card { display: grid; gap: 14px; align-content: start; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cat-table td:first-child { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+    .cat-group { font-weight: 700; color: var(--color-teal-dark, #0f766e); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="#">
+        <img src="./favicon.svg" alt="" width="26" height="26" />
+        <span>web-design-system</span>
+        <span class="brand-pill">v0.1.0</span>
+      </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#catalogue">Catalogue</a>
+        <a href="#usage">Usage</a>
+        <a href="https://logismikolabs.github.io/">Logismiko Labs</a>
+        <a href="https://github.com/logismikolabs/web-design-system">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Logismiko Labs · Open Source</div>
+          <h1>150+ components. Zero dependencies. Your brand tokens.</h1>
+          <p class="lead">
+            A design system of framework-free Custom Elements for websites and web apps:
+            buttons, forms, overlays, navigation, data display, layout primitives, and page
+            sections, all themed by CSS custom properties.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#showcase">Try the Demos</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.1.0">Download v0.1.0</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system">View Source</a>
+          </div>
+          <div class="install-box">
+            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code>
+            <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
+          </div>
+        </div>
+        <div class="hero-card" style="padding:22px">
+          <ll-card>
+            <span slot="header">Live components, right in this page</span>
+            <div class="demo-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <ll-button variant="primary">Primary</ll-button>
+              <ll-button>Secondary</ll-button>
+              <ll-button variant="ghost">Ghost</ll-button>
+              <ll-badge tone="teal">New</ll-badge>
+            </div>
+            <ll-input label="Email" placeholder="you@example.com" style="margin-bottom:12px"></ll-input>
+            <ll-switch checked>Release gates</ll-switch>
+            <span slot="footer"><ll-theme-toggle></ll-theme-toggle></span>
+          </ll-card>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Built for real products</h2>
+          <p>Everything you need to ship a consistent website or web app, with no framework lock-in and no dependency audit surprises.</p>
+        </div>
+        <div class="cards-grid">
+          <article class="card">
+            <h3>Zero Dependencies</h3>
+            <p>Vanilla Custom Elements on Node-era TypeScript tooling only. No Lit, no React, no runtime supply chain to vet.</p>
+          </article>
+          <article class="card">
+            <h3>Token-Themed</h3>
+            <p>Brand colors, type, spacing, radius, and shadows come from CSS custom properties (deep navy, teal, amber accent). Override variables to rebrand.</p>
+          </article>
+          <article class="card">
+            <h3>Form-Associated</h3>
+            <p>Inputs participate in native forms via <code>ElementInternals</code>, with labels, help text, and validation messages built in.</p>
+          </article>
+          <article class="card">
+            <h3>Accessible by Default</h3>
+            <p>Keyboard patterns for tabs, menus, dialogs, and sliders. Focus rings use teal on light and bright teal on dark, never the amber accent.</p>
+          </article>
+          <article class="card">
+            <h3>Dark Mode Ready</h3>
+            <p><code>data-theme="dark"</code> token overrides plus a persisted toggle component. Every component adapts at once.</p>
+          </article>
+          <article class="card">
+            <h3>Framework-Free</h3>
+            <p>Plain HTML tags with attributes, slots, and CustomEvents. Works in static sites, React, Vue, Angular, or a Web Component island.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>Live Showcase</h2>
+          <p>Real components from the package, running in this page. Tab through them; they are the same elements you install.</p>
+        </div>
+        <div class="cards-grid">
+          <article class="card demo-card">
+            <h3>Actions</h3>
+            <div class="demo-row">
+              <ll-button variant="primary">Save</ll-button>
+              <ll-button variant="dark">Deploy</ll-button>
+              <ll-button variant="danger">Delete</ll-button>
+              <ll-icon-button icon="settings" label="Settings"></ll-icon-button>
+            </div>
+            <div class="demo-row">
+              <ll-toggle-button>Weekly</ll-toggle-button>
+              <ll-copy-button text="npm install web-design-system">Copy install</ll-copy-button>
+            </div>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Forms</h3>
+            <ll-input label="Project name" placeholder="awesome-app"></ll-input>
+            <ll-select label="Tier"><option>Simple</option><option selected>Medium</option><option>Custom</option></ll-select>
+            <ll-checkbox checked>Gate on size growth over 10%</ll-checkbox>
+            <ll-slider label="Budget" value="25" min="0" max="100"></ll-slider>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Feedback &amp; Data</h3>
+            <ll-progress-bar value="72" max="100" label="Release readiness"></ll-progress-bar>
+            <div class="demo-row">
+              <ll-badge tone="teal">Piloted</ll-badge>
+              <ll-badge tone="amber">Draft</ll-badge>
+              <ll-chip removable>Budget gate</ll-chip>
+            </div>
+            <ll-alert variant="success">All checks passed.</ll-alert>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Navigation</h3>
+            <ll-tabs>
+              <ll-tab slot="tab" selected>Overview</ll-tab>
+              <ll-tab slot="tab">Budgets</ll-tab>
+              <ll-tab slot="tab">Report</ll-tab>
+              <ll-tab-panel slot="panel" selected>One scan covers config, dependencies, assets, size, secrets, and permissions.</ll-tab-panel>
+              <ll-tab-panel slot="panel">Simple under 15 MB, medium under 25 MB store delivery size.</ll-tab-panel>
+              <ll-tab-panel slot="panel">JSON, Markdown, and HTML reports land as CI artifacts.</ll-tab-panel>
+            </ll-tabs>
+            <ll-accordion>
+              <ll-accordion-item open><span slot="title">How are budgets measured?</span>On release builds, on reference devices, per artifact type.</ll-accordion-item>
+            </ll-accordion>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Data Display</h3>
+            <ll-stat><span slot="label">Cold start</span><span slot="value">2.5 s</span><span slot="sub">reference device</span></ll-stat>
+            <div class="demo-row">
+              <ll-avatar name="Ada Lovelace"></ll-avatar>
+              <ll-avatar name="Grace Hopper" tone="dark"></ll-avatar>
+              <ll-avatar name="Alan Turing" tone="amber"></ll-avatar>
+            </div>
+            <ll-code-block language="bash">mes doctor --dir . --json</ll-code-block>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Overlay</h3>
+            <div class="demo-row">
+              <ll-button id="demo-dialog-btn" variant="primary">Open dialog</ll-button>
+              <ll-button id="demo-toast-btn">Show toast</ll-button>
+              <ll-tooltip placement="top"><ll-icon-button icon="info" label="About gates"></ll-icon-button><span slot="content">Gates block merge when budgets are missed.</span></ll-tooltip>
+            </div>
+            <ll-dialog label="Confirm release">
+              <span slot="title">Ship this release?</span>
+              <p>Checks are green and the size report is attached.</p>
+              <span slot="footer"><ll-button variant="primary" id="demo-dialog-ok">Ship it</ll-button></span>
+            </ll-dialog>
+            <ll-toast-region id="demo-toasts"></ll-toast-region>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogue" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Component Catalogue</h2>
+          <p><span id="cat-count">152</span> elements, grouped by family. Every tag below is registered by importing the package.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="cat-table">
+            <thead><tr><th>Tag</th><th>Component</th><th>Family</th><th>What it does</th></tr></thead>
+            <tbody id="cat-body"></tbody>
+          </table>
+        </div>
+        <noscript><p>Enable JavaScript to browse the full catalogue. The same list ships in the package as <code>COMPONENTS</code> from the entry point.</p></noscript>
+      </div>
+    </section>
+
+    <section id="usage" class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <h2>Quick Start</h2>
+          <p>Install the tarball, import once, link the tokens, and write plain HTML.</p>
+        </div>
+        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code></pre>
+        <pre><code>&lt;link rel="stylesheet" href="node_modules/web-design-system/tokens.css"&gt;
+&lt;script type="module"&gt;
+  import 'web-design-system';
+&lt;/script&gt;
+
+&lt;ll-button variant="primary"&gt;Ship it&lt;/ll-button&gt;
+&lt;ll-input label="Email" type="email" required&gt;&lt;/ll-input&gt;
+&lt;ll-card&gt;
+  &lt;span slot="header"&gt;Release v0.1.0&lt;/span&gt;
+  &lt;p&gt;All gates green.&lt;/p&gt;
+&lt;/ll-card&gt;</code></pre>
+        <p>
+          Theme by overriding token custom properties (for example <code>--color-teal</code>),
+          or flip <code>data-theme="dark"</code> on the root element. Every component also
+          carries literal brand fallbacks, so the design system renders correctly even before
+          <code>tokens.css</code> loads.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <strong>web-design-system</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a> · MIT License
+      </div>
+      <div>
+        <a href="./llms.txt">llms.txt</a> ·
+        <a href="https://github.com/logismikolabs/web-design-system">GitHub</a> ·
+        <a href="https://github.com/logismikolabs/web-design-system/releases">Releases</a> ·
+        <a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function copyInstall() {
+      const text = document.getElementById('install-cmd').textContent;
+      navigator.clipboard?.writeText(text);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+    }
+  </script>
+  <script type="module">
+    await import('./assets/components/index.js');
+    const { COMPONENTS } = await import('./assets/components/catalogue.js');
+
+    const countEl = document.getElementById('cat-count');
+    if (countEl) countEl.textContent = String(COMPONENTS.length);
+    const body = document.getElementById('cat-body');
+    if (body) {
+      const groups = new Map();
+      for (const c of COMPONENTS) {
+        if (!groups.has(c.category)) groups.set(c.category, []);
+        groups.get(c.category).push(c);
+      }
+      let html = '';
+      for (const [category, items] of groups) {
+        html += `<tr><td colspan="4" class="cat-group">${category} (${items.length})</td></tr>`;
+        for (const c of items) {
+          html += `<tr><td>${c.tag}</td><td>${c.name}</td><td>${c.category}</td><td>${c.description}</td></tr>`;
+        }
+      }
+      body.innerHTML = html;
+    }
+
+    document.getElementById('demo-dialog-btn')?.addEventListener('click', () => {
+      document.querySelector('ll-dialog')?.show();
+    });
+    document.getElementById('demo-dialog-ok')?.addEventListener('click', () => {
+      document.querySelector('ll-dialog')?.close();
+    });
+    document.getElementById('demo-toast-btn')?.addEventListener('click', () => {
+      document.getElementById('demo-toasts')?.show('Release gates passed', 'success');
+    });
+  </script>
+</body>
+</html>

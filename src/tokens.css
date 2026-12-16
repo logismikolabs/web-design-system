@@ -1,0 +1,173 @@
+/* Design tokens: the single source of theming for web-design-system.
+   Color values mirror the Logismiko Labs brand palette (deep navy,
+   teal, amber accent) used across Logismiko Labs sites and docs.
+   Components reference only these custom properties (with literal
+   fallbacks), so themes override by redefining variables on :root
+   or any ancestor. Breakpoints stay literal in media queries
+   because CSS custom properties cannot be used there. */
+
+:root {
+  /* Color (canonical names; components use only these) */
+  --color-ink: #0f172a;
+  --color-deep: #0b1220;
+  --color-teal: #0d9488;
+  --color-teal-dark: #0f766e;
+  --color-teal-hover: #115e59;
+  --color-teal-bright: #2dd4bf;
+  --color-teal-pale: #5eead4;
+  --color-teal-tint: #f0fdfa;
+  --color-amber: #fbbf24;
+  --color-slate: #475569;
+  --color-slate-light: #94a3b8;
+  --color-slate-pale: #cbd5e1;
+  --color-cloud: #e2e8f0;
+  --color-line: #e2e8f0;
+  --color-mist: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-surface-dark: #1e293b;
+  --color-border-dark: #334155;
+  --color-hero-end: #134e4a;
+  --color-header-bg: rgba(11, 18, 32, 0.94);
+  --color-panel-bg: rgba(30, 41, 59, 0.72);
+  --color-pill-teal-bg: #ccfbf1;
+  --color-pill-amber-bg: #fef3c7;
+  --color-pill-amber-text: #92400e;
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-success: #0f766e;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+
+  /* Typography */
+  --font-sans: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-12-5: 12.5px;
+  --text-13: 13px;
+  --text-13-5: 13.5px;
+  --text-14: 14px;
+  --text-14-5: 14.5px;
+  --text-15: 15px;
+  --text-17: 17px;
+  --text-code: var(--text-13-5);
+  --text-prose: 16.5px;
+
+  /* Radius */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-10: 10px;
+  --radius-md: 12px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadow, backdrop, motion, stacking */
+  --shadow-hero: 0 24px 60px rgb(0 0 0 / 0.45);
+  --shadow-card: 0 10px 30px rgb(15 23 42 / 0.08);
+  --backdrop-header: blur(8px);
+  --motion-fast: opacity 0.15s ease;
+  --z-above: 2;
+  --z-header: 50;
+  --z-overlay: 200;
+  --z-toast: 300;
+  --z-skip: 100;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-3-5: 0.875rem;
+  --space-4: 1rem;
+  --space-4-5: 1.125rem;
+  --space-5: 1.25rem;
+  --space-5-5: 1.375rem;
+  --space-6: 1.5rem;
+  --space-6-5: 1.625rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-11: 2.75rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Semantic spacing */
+  --pad-card: var(--space-5-5);
+  --pad-panel: var(--space-4-5);
+  --pad-button-y: 13px;
+  --pad-cell-y: 9px;
+  --pad-cell-x: 13px;
+  --pad-code-top: 46px;
+  --touch-target: 44px;
+  --header-offset: 84px;
+  --sidebar-offset: 110px;
+  --section-pad-y: var(--space-14);
+  --footer-gap: var(--space-20);
+
+  /* Prose rhythm */
+  --prose-para-gap: 0.75em;
+  --prose-list-gap: 0.75em;
+  --prose-li-gap: 0.25em;
+  --prose-li-para-gap: 0.3em;
+  --prose-line-height: 1.6;
+
+  /* Layout */
+  --layout-max: 1180px;
+  --layout-narrow: 860px;
+  --docs-sidebar-width: 270px;
+  --article-max: 780px;
+  --measure-prose: 72ch;
+  --measure-intro: 68ch;
+  --measure-narrow: 64ch;
+  --measure-wide: 70ch;
+}
+
+/* Dark theme: applied by ll-theme-toggle via data-theme, or by the
+   OS preference when the page has not chosen a theme explicitly.
+   Components reference semantic tokens only, so flipping these
+   variables re-themes every component at once. */
+:root[data-theme="dark"] {
+  --color-ink: #f8fafc;
+  --color-deep: #020617;
+  --color-teal: #2dd4bf;
+  --color-teal-dark: #2dd4bf;
+  --color-teal-hover: #5eead4;
+  --color-slate: #94a3b8;
+  --color-slate-light: #94a3b8;
+  --color-slate-pale: #cbd5e1;
+  --color-cloud: #334155;
+  --color-line: #334155;
+  --color-mist: #1e293b;
+  --color-surface: #0f172a;
+  --color-surface-dark: #1e293b;
+  --color-teal-tint: #134e4a;
+  --color-pill-teal-bg: #134e4a;
+  --color-warning-bg: #451a03;
+  --shadow-card: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-ink: #f8fafc;
+    --color-deep: #020617;
+    --color-teal: #2dd4bf;
+    --color-teal-dark: #2dd4bf;
+    --color-teal-hover: #5eead4;
+    --color-slate: #94a3b8;
+    --color-slate-light: #94a3b8;
+    --color-slate-pale: #cbd5e1;
+    --color-cloud: #334155;
+    --color-line: #334155;
+    --color-mist: #1e293b;
+    --color-surface: #0f172a;
+    --color-surface-dark: #1e293b;
+    --color-teal-tint: #134e4a;
+    --color-pill-teal-bg: #134e4a;
+    --color-warning-bg: #451a03;
+    --shadow-card: 0 10px 30px rgb(0 0 0 / 0.45);
+  }
+}

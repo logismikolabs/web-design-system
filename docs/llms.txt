@@ -1,0 +1,23 @@
+# web-design-system
+
+> 150+ ready-to-use web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections. Zero dependencies, framework-free Custom Elements on brand tokens.
+
+- Repository: https://github.com/logismikolabs/web-design-system
+- Documentation: https://logismikolabs.github.io/web-design-system/
+- Latest Release: https://github.com/logismikolabs/web-design-system/releases/tag/v0.1.0
+- Maintainer: Logismiko Labs (https://logismikolabs.github.io/)
+
+## Install
+
+npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz
+
+Link tokens.css, then import the package once:
+
+<link rel="stylesheet" href="node_modules/web-design-system/tokens.css">
+<script type="module">import 'web-design-system';</script>
+
+## Quick HTML Usage
+
+<ll-button variant="primary">Ship it</ll-button>
+<ll-input label="Email" type="email" required></ll-input>
+<ll-card><span slot="header">Release v0.1.0</span><p>All gates green.</p></ll-card>

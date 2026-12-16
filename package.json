@@ -1,0 +1,56 @@
+{
+  "name": "web-design-system",
+  "version": "0.1.0",
+  "description": "150+ ready-to-use web components in the Logismiko Labs design system. Zero dependencies, framework-free Custom Elements on brand tokens.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./tokens.css",
+    "./dist/tokens.css": "./dist/tokens.css"
+  },
+  "files": [
+    "dist",
+    "tokens.css",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && cp src/tokens.css dist/tokens.css",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "web-components",
+    "design-system",
+    "custom-elements",
+    "ui-components",
+    "typescript",
+    "accessibility"
+  ],
+  "author": "logismikolabs <logismikolabs@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/logismikolabs/web-design-system#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/logismikolabs/web-design-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/logismikolabs/web-design-system/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
