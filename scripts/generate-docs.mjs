@@ -100,7 +100,7 @@ const META = {
     props: [],
     events: [],
     slots: ['(default) ll-toast children'],
-    example: '<ll-toast-region id="toasts"></ll-toast-region>\n<ll-button id="show-toast">Notify</ll-button>',
+    example: '<ll-toast-region><ll-toast variant="success" duration="0">Release gates passed.</ll-toast></ll-toast-region>',
     a11y: 'Toasts use status/alert roles by variant and always expose a labeled dismiss button.',
   },
 };
@@ -185,17 +185,17 @@ function genericExample(c) {
     'll-heading': '<ll-heading level="2">Section heading</ll-heading>',
     'll-text': '<ll-text>Body copy with the brand prose rhythm.</ll-text>',
     'll-divider': '<ll-divider></ll-divider>',
-    'll-skip-link': '<ll-skip-link href="#main">Skip to content</ll-skip-link>',
+    'll-skip-link': '<p>Press <ll-kbd>Tab</ll-kbd> to reveal the skip link:</p><ll-skip-link href="#main">Skip to content</ll-skip-link>',
     'll-icon-button': '<ll-icon-button icon="check" label="Confirm"></ll-icon-button>',
     'll-button-group': '<ll-button-group><ll-button variant="secondary">Day</ll-button><ll-button variant="primary">Week</ll-button></ll-button-group>',
     'll-link-button': '<ll-link-button href="#catalogue">Browse the catalogue</ll-link-button>',
     'll-toggle-button': '<ll-toggle-button value="grid" pressed>Grid view</ll-toggle-button>',
     'll-copy-button': '<ll-copy-button text="npm install web-design-system"></ll-copy-button>',
     'll-close-button': '<ll-close-button label="Close"></ll-close-button>',
-    'll-fab': '<ll-fab icon="plus" label="Create"></ll-fab>',
+    'll-fab': '<p>Fixed to the bottom-right of the viewport:</p><ll-fab icon="plus" label="Create action"></ll-fab>',
     'll-split-button': '<ll-split-button label="Publish">Publish</ll-split-button>',
     'll-print-button': '<ll-print-button></ll-print-button>',
-    'll-back-to-top': '<ll-back-to-top></ll-back-to-top>',
+    'll-back-to-top': '<p>The button appears after scrolling 600px. Force it visible with the always attribute:</p><ll-back-to-top always></ll-back-to-top>',
     'll-cluster': '<ll-cluster><ll-chip>Playwright</ll-chip><ll-chip>Node</ll-chip><ll-chip>SQLite</ll-chip></ll-cluster>',
     'll-grid': '<ll-grid min="180px"><ll-card><p>One</p></ll-card><ll-card><p>Two</p></ll-card><ll-card><p>Three</p></ll-card></ll-grid>',
     'll-sidebar': '<ll-sidebar><nav slot="side"><a href="#">Overview</a> <a href="#">Releases</a></nav><main><p>Main column content.</p></main></ll-sidebar>',
@@ -265,8 +265,8 @@ function genericExample(c) {
     'll-list': '<ll-list><ll-list-item>Discovery: 26 pages</ll-list-item><ll-list-item>Capture: 7.69 s</ll-list-item></ll-list>',
     'll-list-item': '<ll-list><ll-list-item>Discovery: 26 pages</ll-list-item><ll-list-item>Capture: 7.69 s</ll-list-item></ll-list>',
     'll-avatar-group': '<ll-avatar-group><ll-avatar name="Ada Lovelace"></ll-avatar><ll-avatar name="Alan Turing"></ll-avatar></ll-avatar-group>',
-    'll-stat': '<ll-stat label="Pages captured" value="26"></ll-stat>',
-    'll-key-value': '<ll-key-value label="Engine" value="Playwright"></ll-key-value>',
+    'll-stat': '<ll-stat><span slot="label">Pages captured</span><span slot="value">26</span>one run</ll-stat>',
+    'll-key-value': '<ll-key-value><dt>Engine</dt><dd>Playwright</dd><dt>Runtime</dt><dd>Node 22</dd></ll-key-value>',
     'll-description-list': '<ll-description-list><div><dt>Runtime</dt><dd>Node 22</dd></div><div><dt>License</dt><dd>MIT</dd></div></ll-description-list>',
     'll-code-block': '<ll-code-block language="bash">npm install web-design-system</ll-code-block>',
     'll-image': '<ll-image src="../favicon.svg" alt="Logismiko Labs mark" ratio="4/3"></ll-image>',
@@ -282,7 +282,7 @@ function genericExample(c) {
     'll-popover': '<ll-popover><span slot="trigger">Details</span><span slot="content">Popover body text.</span></ll-popover>',
     'll-tooltip': '<ll-tooltip><span slot="trigger">Hover me</span><span slot="content">Saved to the baseline branch.</span></ll-tooltip>',
     'll-hover-card': '<ll-hover-card><span slot="trigger">screencap</span><span slot="content">Playwright capture CLI by Logismiko Labs.</span></ll-hover-card>',
-    'll-command-menu': '<ll-command-menu placeholder="Search components"><ll-menu-item>Calendar</ll-menu-item><ll-menu-item>Data Table</ll-menu-item></ll-command-menu>',
+    'll-command-menu': '<ll-button onclick="this.nextElementSibling.open()">Open command menu</ll-button><ll-command-menu label="Command menu" placeholder="Search components"><ll-menu-item>Calendar</ll-menu-item><ll-menu-item>Data Table</ll-menu-item></ll-command-menu>',
     'll-image-comparer': '<ll-image-comparer label="Before and after"><img slot="before" src="../favicon.svg" alt="Before"><img slot="after" src="../favicon.svg" alt="After"></ll-image-comparer>',
     'll-split-panel': '<ll-split-panel position="40"><div slot="first">Left pane</div><div slot="second">Right pane</div></ll-split-panel>',
     'll-gallery': '<ll-gallery ratio="4/3"><img src="../favicon.svg" alt="Logismiko Labs mark"></ll-gallery>',
@@ -304,11 +304,11 @@ function genericExample(c) {
     'll-blog-card': '<ll-blog-card><span slot="title">26 pages in 7.69 seconds</span><p>Benchmark method and results.</p></ll-blog-card>',
     'll-product-card': '<ll-product-card><span slot="image"><ll-image src="../favicon.svg" alt="Product"></ll-image></span><span slot="title">screencap</span><p>Playwright capture CLI.</p></ll-product-card>',
     'll-newsletter-form': '<ll-newsletter-form></ll-newsletter-form>',
-    'll-contact-strip': '<ll-contact-strip></ll-contact-strip>',
+    'll-contact-strip': '<ll-contact-strip email="logismikolabs@gmail.com" phone="+91 00000 00000" location="India"></ll-contact-strip>',
     'll-page-header': '<ll-page-header><span slot="eyebrow">Docs</span><span slot="title">Components</span><p>Every element, live.</p></ll-page-header>',
-    'll-spotlight-card': '<ll-spotlight-card><span slot="title">Release v0.2.1</span><p>Shadcn-level coverage and docs.</p></ll-spotlight-card>',
+    'll-spotlight-card': '<ll-spotlight-card><span slot="title">Release v0.2.2</span><p>Shadcn-level coverage and docs.</p></ll-spotlight-card>',
     'll-visually-hidden': '<p>Visible text <ll-visually-hidden>plus hidden text for screen readers</ll-visually-hidden></p>',
-    'll-aria-live': '<ll-aria-live>Export finished.</ll-aria-live>',
+    'll-aria-live': '<p>Announces politely to screen readers:</p><ll-aria-live>Export finished.</ll-aria-live>',
     'll-format-bytes': '<ll-format-bytes value="1536"></ll-format-bytes>',
     'll-format-date': '<ll-format-date value="2026-12-16"></ll-format-date>',
     'll-format-number': '<ll-format-number value="1234.5" style="currency" currency="USD" locale="en-US"></ll-format-number>',
@@ -321,7 +321,7 @@ function genericExample(c) {
     'll-print-only': '<span>Screen text</span><ll-print-only><span>Print-only text</span></ll-print-only>',
     'll-alert-dialog': '<ll-button>Delete project</ll-button><ll-alert-dialog label="Delete project"><span slot="title">Delete this project?</span><p>Baselines and results will be removed.</p><span slot="footer"><ll-button variant="danger">Delete</ll-button></span></ll-alert-dialog>',
     'll-collapsible': '<ll-collapsible><span slot="trigger">How are budgets set?</span><p>Per app, from store delivery tiers.</p></ll-collapsible>',
-    'll-separator': '<p>Above</p><ll-separator label="or"></ll-separator><p>Below</p>',
+    'll-separator': '<p>Above</p><ll-separator>or</ll-separator><p>Below</p>',
     'll-scroll-area': '<ll-scroll-area><p>One</p><p>Two</p><p>Three</p><p>Four</p><p>Five</p><p>Six</p><p>Seven</p><p>Eight</p></ll-scroll-area>',
     'll-resizable': '<ll-resizable><div slot="first" style="background:#f0fdfa;padding:16px;height:100%">Left pane</div><div slot="second" style="background:#f8fafc;padding:16px;height:100%">Right pane</div></ll-resizable>',
     'll-input-group': '<ll-input-group><span slot="start">https://</span><ll-input placeholder="example.com"></ll-input><span slot="end">.com</span></ll-input-group>',
@@ -399,7 +399,7 @@ function pageFor(c, index) {
       <a class="brand" href="../">
         <img src="../favicon.svg" alt="" width="26" height="26" />
         <span>web-design-system</span>
-        <span class="brand-pill">v0.2.1</span>
+        <span class="brand-pill">v0.2.2</span>
       </a>
       <nav class="nav-links" aria-label="Site">
         <a href="../#features">Features</a>

@@ -202,7 +202,7 @@ class PrintButton extends BaseElement {
 class BackToTop extends BaseElement {
   #onScroll = (): void => {
     const btn = this.query<HTMLButtonElement>('button');
-    if (btn) btn.style.display = window.scrollY > 600 ? 'inline-flex' : 'none';
+    if (btn) btn.style.display = this.hasAttribute('always') || window.scrollY > 600 ? 'inline-flex' : 'none';
   };
   connectedCallback(): void {
     this.render(`<button class="top-btn" type="button" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Back to top')}" style="display:none">${iconSvg('arrow-up', 20)}</button>`, `

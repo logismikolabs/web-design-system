@@ -185,6 +185,7 @@ class CommandMenu extends BaseElement {
       }
     });
     dialog?.addEventListener('click', (e) => { if (e.target === dialog) this.close(); });
+    if (this.hasAttribute('open')) this.open();
   }
   open(): void {
     const dialog = this.query('dialog') as HTMLDialogElement | null;

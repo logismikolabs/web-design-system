@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.2 - 2026-12-16
+
+- Documentation theme unified to light (white header, hero, and footer; dark reserved for code blocks), matching the light component surfaces.
+- Showcase rebuilt as consistent preview cards (two columns, dotted stage, docs links, wide data table). The calendar no longer overflows its card, and the select demo uses `ll-option` children.
+- Fixed component page examples for `ll-stat`, `ll-key-value`, `ll-separator`, `ll-contact-strip`, `ll-toast-region`, `ll-fab`, `ll-back-to-top`, `ll-skip-link`, `ll-aria-live`, and `ll-command-menu` after a rendered audit of all 180 demos.
+- `ll-back-to-top` gains an `always` attribute to stay visible without scrolling; `ll-command-menu` gains an `open` attribute to open on connect. Both covered by tests.
+
 ## 0.2.1 - 2026-12-16
 
 - Documentation redesign: component pages now use a sticky grouped sidebar, breadcrumb, Preview/Code tabs with copy buttons, accessibility callout, guidance cards, and previous/next navigation. The homepage catalogue is grouped cards with live search instead of one long table.

@@ -282,6 +282,20 @@ describe('interactive behaviour', () => {
     el.remove();
   });
 
+  it('back-to-top with always is visible without scrolling', () => {
+    const el = render('ll-back-to-top', { always: '' });
+    const btn = el.shadowRoot!.querySelector<HTMLButtonElement>('button')!;
+    expect(btn.style.display).toBe('inline-flex');
+    el.remove();
+  });
+
+  it('command menu with open attribute opens on connect', () => {
+    const el = render('ll-command-menu', { open: '' }, '<a href="#">Calendar</a>');
+    const dialog = el.shadowRoot!.querySelector('dialog')!;
+    expect(dialog.hasAttribute('open')).toBe(true);
+    el.remove();
+  });
+
   it('context menu opens on contextmenu event', () => {
     const el = render('ll-context-menu', {}, '<span slot="trigger">Right-click me</span><ll-menu><ll-menu-item>Copy</ll-menu-item></ll-menu>');
     const target = el.shadowRoot!.querySelector('.target')!;
