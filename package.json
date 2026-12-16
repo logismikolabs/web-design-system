@@ -1,6 +1,6 @@
 {
   "name": "web-design-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "150+ ready-to-use web components in the Logismiko Labs design system. Zero dependencies, framework-free Custom Elements on brand tokens.",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,7 +11,9 @@
       "default": "./dist/index.js"
     },
     "./tokens.css": "./tokens.css",
-    "./dist/tokens.css": "./dist/tokens.css"
+    "./dist/tokens.css": "./dist/tokens.css",
+    "./components/*.js": "./dist/components/*.js",
+    "./internal/*.js": "./dist/internal/*.js"
   },
   "files": [
     "dist",
@@ -23,7 +25,8 @@
     "prepublishOnly": "npm run typecheck && npm run build && npm test",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "docs": "npm run build && node scripts/generate-docs.mjs docs/components"
   },
   "keywords": [
     "web-components",
@@ -46,9 +49,9 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "dependencies": {},
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

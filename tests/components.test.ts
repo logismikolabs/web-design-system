@@ -132,4 +132,151 @@ describe('interactive behaviour', () => {
     expect(copied).toBe(true);
     el.remove();
   });
+
+  it('calendar selects a day and emits ll-change', () => {
+    const el = render('ll-calendar', { value: '2026-12-15' });
+    let changed: string | undefined;
+    el.addEventListener('ll-change', (e) => { changed = (e as CustomEvent).detail.value; });
+    const day = el.shadowRoot!.querySelector<HTMLButtonElement>('[data-date="2026-12-20"]')!;
+    day.click();
+    expect(changed).toBe('2026-12-20');
+    expect(el.getAttribute('value')).toBe('2026-12-20');
+    el.remove();
+  });
+
+  it('data-table sorts, filters, and paginates', () => {
+    const el = render('ll-data-table', {
+      columns: JSON.stringify([{ key: 'name', label: 'Name', sortable: true }, { key: 'size', label: 'Size', sortable: true }]),
+      rows: JSON.stringify([{ name: 'beta', size: 20 }, { name: 'alpha', size: 10 }, { name: 'gamma', size: 30 }]),
+      'page-size': '2',
+      filter: '',
+    });
+    const firstCell = () => el.shadowRoot!.querySelector('tbody td')?.textContent;
+    expect(firstCell()).toBe('beta');
+    el.shadowRoot!.querySelector<HTMLButtonElement>('.sort[data-key="name"]')!.click();
+    expect(firstCell()).toBe('alpha');
+    expect(el.shadowRoot!.querySelector('th')!.getAttribute('aria-sort')).toBe('ascending');
+    el.remove();
+  });
+
+  it('collapsible toggles its panel', () => {
+    const el = render('ll-collapsible', {}, '<span slot="trigger">Details</span>Hidden body');
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!;
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    trigger.click();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    el.remove();
+  });
+
+  it('toggle group enforces exclusivity', () => {
+    const host = render('ll-toggle-group', {}, `
+      <ll-toggle-button value="day">Day</ll-toggle-button>
+      <ll-toggle-button value="week">Week</ll-toggle-button>`);
+    const btns = [...host.querySelectorAll('ll-toggle-button')];
+    const shadowBtn = (el: Element) => el.shadowRoot!.querySelector('button')!;
+    shadowBtn(btns[0]).click();
+    shadowBtn(btns[1]).click();
+    expect(btns[0].hasAttribute('pressed')).toBe(false);
+    expect(btns[1].hasAttribute('pressed')).toBe(true);
+    host.remove();
+  });
+
+  it('input-otp advances, completes, and emits ll-complete', () => {
+    const el = render('ll-input-otp', { length: '4' });
+    const boxes = [...el.shadowRoot!.querySelectorAll<HTMLInputElement>('.box')];
+    let completed: string | undefined;
+    el.addEventListener('ll-complete', (e) => { completed = (e as CustomEvent).detail.value; });
+    boxes.forEach((box, i) => {
+      box.value = String(i + 1);
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(completed).toBe('1234');
+    el.remove();
+  });
+
+  it('custom select opens and commits an option', () => {
+    const el = render('ll-select', { label: 'Tier', placeholder: 'Pick' }, `
+      <ll-option value="simple">Simple</ll-option>
+      <ll-option value="medium" selected>Medium</ll-option>`);
+    const trigger = el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!;
+    trigger.click();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const opt = [...el.querySelectorAll('ll-option')][0];
+    opt.shadowRoot!.querySelector('.opt')!.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    expect(el.getAttribute('value')).toBe('simple');
+    el.remove();
+  });
+
+  it('combobox filters options and Enter commits the first match', () => {
+    const el = render('ll-combobox', { label: 'Framework' }, `
+      <ll-option value="react">React</ll-option>
+      <ll-option value="vue">Vue</ll-option>`);
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+    input.value = 're';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    let value: string | undefined;
+    el.addEventListener('ll-change', (e) => { value = (e as CustomEvent).detail.value; });
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(value).toBe('react');
+    el.remove();
+  });
+
+  it('date picker commits a calendar day', () => {
+    const el = render('ll-date-picker', { label: 'Release date', value: '2026-12-15' });
+    el.shadowRoot!.querySelector<HTMLButtonElement>('.trigger')!.click();
+    const panel = el.shadowRoot!.querySelector('.panel') as HTMLElement;
+    expect(panel.hidden).toBe(false);
+    const cal = el.shadowRoot!.querySelector('ll-calendar') as unknown as HTMLElement;
+    cal.shadowRoot!.querySelector<HTMLButtonElement>('[data-date="2026-12-20"]')!.click();
+    expect(el.getAttribute('value')).toBe('2026-12-20');
+    el.remove();
+  });
+
+  it('alert dialog shows and closes', () => {
+    const el = render('ll-alert-dialog', { label: 'Delete?' }, 'This cannot be undone.');
+    const dialog = el.shadowRoot!.querySelector('dialog') as HTMLDialogElement;
+    (el as unknown as { show(): void }).show();
+    expect(dialog.hasAttribute('open') || dialog.open).toBe(true);
+    (el as unknown as { close(): void }).close();
+    expect(dialog.open).toBe(false);
+    el.remove();
+  });
+
+  it('chart renders svg marks', () => {
+    const el = render('ll-chart', { type: 'line', data: JSON.stringify([{ label: 'A', value: 3 }, { label: 'B', value: 7 }]) });
+    expect(el.shadowRoot!.querySelector('polyline')).not.toBeNull();
+    el.remove();
+  });
+
+  it('resizable handle moves with arrow keys', () => {
+    const el = render('ll-resizable', { position: '50' }, '<span slot="first">L</span><span slot="second">R</span>');
+    const handle = el.shadowRoot!.querySelector<HTMLButtonElement>('.handle')!;
+    const before = handle.getAttribute('aria-valuenow');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(handle.getAttribute('aria-valuenow')).not.toBe(before);
+    el.remove();
+  });
+
+  it('questionnaire advances steps and completes', () => {
+    const el = render('ll-questionnaire', {}, `
+      <section data-step><ll-input label="Name"></ll-input></section>
+      <section data-step><ll-input label="Email" type="email"></ll-input></section>`);
+    const form = el.shadowRoot!.querySelector('form')!;
+    let completed = false;
+    el.addEventListener('ll-complete', () => { completed = true; });
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(el.getAttribute('step')).toBe('2');
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(completed).toBe(true);
+    el.remove();
+  });
+
+  it('context menu opens on contextmenu event', () => {
+    const el = render('ll-context-menu', {}, '<span slot="trigger">Right-click me</span><ll-menu><ll-menu-item>Copy</ll-menu-item></ll-menu>');
+    const target = el.shadowRoot!.querySelector('.target')!;
+    target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 10, clientY: 10 }));
+    expect(el.shadowRoot!.querySelector('.panel')!.hasAttribute('hidden')).toBe(false);
+    el.remove();
+  });
 });

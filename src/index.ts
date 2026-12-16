@@ -1,4 +1,5 @@
 import { registerActions } from './components/actions.js';
+import { registerAdvanced } from './components/advanced.js';
 import { registerMedia } from './components/overlay.js';
 import { registerData as registerDataDisplay } from './components/data.js';
 import { registerFeedback } from './components/feedback.js';
@@ -27,6 +28,7 @@ export function registerAll(): void {
   registerMedia();
   registerSections();
   registerUtilities();
+  registerAdvanced();
 }
 
 // Importing the package registers every component, Shoelace-style:

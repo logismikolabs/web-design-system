@@ -37,7 +37,7 @@
       <a class="brand" href="#">
         <img src="./favicon.svg" alt="" width="26" height="26" />
         <span>web-design-system</span>
-        <span class="brand-pill">v0.1.0</span>
+        <span class="brand-pill">v0.2.0</span>
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
       <nav class="nav-links">
@@ -64,11 +64,11 @@
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#showcase">Try the Demos</a>
-            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.1.0">Download v0.1.0</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.0">Download v0.2.0</a>
             <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system">View Source</a>
           </div>
           <div class="install-box">
-            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code>
+            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.0/web-design-system-0.2.0.tgz</code>
             <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
           </div>
         </div>
@@ -191,6 +191,18 @@
           </article>
 
           <article class="card demo-card">
+            <h3>Calendar &amp; Date Picker</h3>
+            <ll-calendar value="2026-12-15"></ll-calendar>
+          </article>
+
+          <article class="card demo-card">
+            <h3>Data Table</h3>
+            <ll-data-table filter page-size="3" caption="Release checks"
+              columns='[{"key":"check","label":"Check","sortable":true},{"key":"status","label":"Status"}]'
+              rows='[{"check":"deps","status":"passed"},{"check":"size","status":"passed"},{"check":"secrets","status":"passed"},{"check":"build","status":"warned"}]'></ll-data-table>
+          </article>
+
+          <article class="card demo-card">
             <h3>Overlay</h3>
             <div class="demo-row">
               <ll-button id="demo-dialog-btn" variant="primary">Open dialog</ll-button>
@@ -212,7 +224,7 @@
       <div class="container">
         <div class="section-header">
           <h2>Component Catalogue</h2>
-          <p><span id="cat-count">152</span> elements, grouped by family. Every tag below is registered by importing the package.</p>
+          <p><span id="cat-count">180</span> elements, grouped by family. Every tag below is registered by importing the package.</p>
         </div>
         <div class="table-wrap">
           <table class="cat-table">
@@ -230,7 +242,7 @@
           <h2>Quick Start</h2>
           <p>Install the tarball, import once, link the tokens, and write plain HTML.</p>
         </div>
-        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code></pre>
+        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.0/web-design-system-0.2.0.tgz</code></pre>
         <pre><code>&lt;link rel="stylesheet" href="node_modules/web-design-system/tokens.css"&gt;
 &lt;script type="module"&gt;
   import 'web-design-system';
@@ -239,7 +251,7 @@
 &lt;ll-button variant="primary"&gt;Ship it&lt;/ll-button&gt;
 &lt;ll-input label="Email" type="email" required&gt;&lt;/ll-input&gt;
 &lt;ll-card&gt;
-  &lt;span slot="header"&gt;Release v0.1.0&lt;/span&gt;
+  &lt;span slot="header"&gt;Release v0.2.0&lt;/span&gt;
   &lt;p&gt;All gates green.&lt;/p&gt;
 &lt;/ll-card&gt;</code></pre>
         <p>
@@ -292,7 +304,7 @@
       for (const [category, items] of groups) {
         html += `<tr><td colspan="4" class="cat-group">${category} (${items.length})</td></tr>`;
         for (const c of items) {
-          html += `<tr><td>${c.tag}</td><td>${c.name}</td><td>${c.category}</td><td>${c.description}</td></tr>`;
+          html += `<tr><td><a href="./components/${c.tag}.html">${c.tag}</a></td><td>${c.name}</td><td>${c.category}</td><td>${c.description}</td></tr>`;
         }
       }
       body.innerHTML = html;

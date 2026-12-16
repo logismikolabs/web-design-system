@@ -115,14 +115,212 @@ class TextInput extends TextInputBase {
 class Textarea extends TextInputBase {
   protected controlTag(): string { return 'textarea'; }
 }
-class Select extends TextInputBase {
+class NativeSelect extends TextInputBase {
   protected controlTag(): string { return 'select'; }
 }
-class Combobox extends TextInputBase {
-  protected controlType(): string { return 'text'; }
-  protected override innerControl(): string {
-    const listId = `list-${this.getAttribute('name') ?? 'cb'}`;
-    return `<input id="c" type="text" list="${listId}" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" value="${escapeHtml(this.getAttribute('value') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} autocomplete="off"><datalist id="${listId}"><slot></slot></datalist>`;
+
+class Option extends BaseElement {
+  connectedCallback(): void {
+    const selected = this.hasAttribute('selected');
+    const disabled = this.hasAttribute('disabled');
+    this.render(`<div class="opt" role="option" id="${escapeHtml(this.id || '')}" aria-selected="${selected}" aria-disabled="${disabled}"><slot></slot></div>`, `
+      :host{display:block}
+      .opt{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:8px;font-family:${FONT.sans};font-size:var(--text-14,14px);color:${COLOR.ink};cursor:pointer}
+      .opt:hover,.opt.active{background:${COLOR.mist}}
+      .opt[aria-disabled="true"]{opacity:.45;pointer-events:none}
+      .opt[aria-selected="true"]{font-weight:700;color:${COLOR.tealDark}}
+    `);
+  }
+  get optionValue(): string { return this.getAttribute('value') ?? this.textContent?.trim() ?? ''; }
+  get optionLabel(): string { return this.getAttribute('label') ?? this.textContent?.trim() ?? ''; }
+  set selected(v: boolean) {
+    this.toggleAttribute('selected', v);
+    this.shadow.querySelector('.opt')?.setAttribute('aria-selected', String(v));
+  }
+  get selected(): boolean { return this.hasAttribute('selected'); }
+}
+
+const listboxCss = `
+  .panel{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:var(--z-overlay,200);background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:12px;box-shadow:var(--shadow-card,0 10px 30px rgb(15 23 42 / .08));padding:6px;max-height:260px;overflow-y:auto}
+  .panel[hidden]{display:none}
+`;
+
+class Select extends BaseElement {
+  static formAssociated = true;
+  #internals: ElementInternals | null;
+  #value: string | null = null;
+  constructor() {
+    super();
+    this.#internals = attachInternals(this);
+  }
+  connectedCallback(): void {
+    const labelText = this.getAttribute('label') ?? '';
+    const placeholder = this.getAttribute('placeholder') ?? 'Select…';
+    this.render(`
+      <span class="field">
+        ${labelText ? `<span class="label-text">${escapeHtml(labelText)}</span>` : ''}
+        <span class="wrap">
+          <button type="button" class="trigger" aria-haspopup="listbox" aria-expanded="false" ${this.hasAttribute('disabled') ? 'disabled' : ''}>
+            <span class="val">${escapeHtml(placeholder)}</span>
+            <span class="chev">${iconSvg('chevron-down', 16)}</span>
+          </button>
+          <span class="panel" role="listbox" hidden><slot></slot></span>
+        </span>
+        <span class="help"><slot name="help"></slot></span>
+      </span>`, `
+      :host{display:block;font-family:${FONT.sans};color:${COLOR.ink}}
+      .field{display:grid;gap:6px}
+      .label-text{font-weight:600;font-size:var(--text-14,14px)}
+      .help{font-size:var(--text-13,13px);color:${COLOR.slate}}
+      .help:empty{display:none}
+      .wrap{position:relative;display:block}
+      .trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:var(--touch-target,44px);padding:10px 14px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;cursor:pointer;text-align:left}
+      .trigger:hover{background:${COLOR.mist}}
+      .trigger:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
+      .trigger[disabled]{opacity:.55;pointer-events:none}
+      .chev{display:inline-flex;color:${COLOR.slate};flex-shrink:0;transition:transform .15s ease}
+      .trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+      .val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .val.placeholder{color:${COLOR.slateLight}}
+      ${listboxCss}
+    `);
+    const trigger = this.query<HTMLButtonElement>('.trigger');
+    const panel = this.query('.panel');
+    let open = false;
+    const options = () => [...this.querySelectorAll('ll-option')] as unknown as Option[];
+    const syncFromAttr = () => {
+      const wanted = this.getAttribute('value');
+      let found: Option | null = null;
+      for (const o of options()) {
+        const match = wanted !== null && o.optionValue === wanted;
+        o.selected = match;
+        if (match) found = o;
+      }
+      const valEl = this.query('.val');
+      if (valEl) {
+        valEl.textContent = found ? found.optionLabel : (this.getAttribute('placeholder') ?? 'Select…');
+        valEl.classList.toggle('placeholder', !found);
+      }
+      this.#value = found ? found.optionValue : null;
+      setFormValue(this.#internals, this.#value);
+    };
+    const setOpen = (v: boolean) => {
+      open = v;
+      panel?.toggleAttribute('hidden', !v);
+      trigger?.setAttribute('aria-expanded', String(v));
+      if (v) {
+        const sel = options().find((o) => o.selected) ?? options()[0];
+        sel?.shadowRoot?.querySelector('.opt')?.classList.add('active');
+      }
+    };
+    trigger?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
+    document.addEventListener('click', () => setOpen(false));
+    this.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Escape') { setOpen(false); trigger?.focus(); }
+      if ((ke.key === 'ArrowDown' || ke.key === 'ArrowUp') && !open) { setOpen(true); ke.preventDefault(); }
+    });
+    this.addEventListener('click', (e) => {
+      const opt = (e as MouseEvent).composedPath().find((n) => (n as Element)?.tagName === 'LL-OPTION') as unknown as Option | undefined;
+      if (!opt) return;
+      for (const o of options()) o.selected = o === opt;
+      this.#value = opt.optionValue;
+      this.setAttribute('value', opt.optionValue);
+      setFormValue(this.#internals, opt.optionValue);
+      const valEl = this.query('.val');
+      if (valEl) { valEl.textContent = opt.optionLabel; valEl.classList.remove('placeholder'); }
+      setOpen(false);
+      trigger?.focus();
+      this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: opt.optionValue } }));
+    });
+    const slot = this.shadow.querySelector('slot');
+    slot?.addEventListener('slotchange', syncFromAttr);
+    syncFromAttr();
+  }
+  get value(): string | null { return this.#value; }
+}
+
+class Combobox extends BaseElement {
+  static formAssociated = true;
+  #internals: ElementInternals | null;
+  constructor() {
+    super();
+    this.#internals = attachInternals(this);
+  }
+  connectedCallback(): void {
+    const labelText = this.getAttribute('label') ?? '';
+    this.render(`
+      <span class="field">
+        ${labelText ? `<span class="label-text">${escapeHtml(labelText)}</span>` : ''}
+        <span class="wrap">
+          <input type="text" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="list"
+            placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}"
+            value="${escapeHtml(this.getAttribute('value') ?? '')}"
+            ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} autocomplete="off">
+          <span class="panel" role="listbox" hidden><slot></slot></span>
+        </span>
+        <span class="help"><slot name="help"></slot></span>
+      </span>`, `
+      :host{display:block;font-family:${FONT.sans};color:${COLOR.ink}}
+      .field{display:grid;gap:6px}
+      .label-text{font-weight:600;font-size:var(--text-14,14px)}
+      .help{font-size:var(--text-13,13px);color:${COLOR.slate}}
+      .help:empty{display:none}
+      .wrap{position:relative;display:block}
+      input{width:100%;min-height:var(--touch-target,44px);padding:10px 12px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit}
+      input:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
+      input[disabled]{opacity:.55}
+      ${listboxCss}
+    `);
+    const input = this.query<HTMLInputElement>('input');
+    const panel = this.query('.panel');
+    let open = false;
+    const options = () => [...this.querySelectorAll('ll-option')] as unknown as Option[];
+    const setOpen = (v: boolean) => {
+      open = v;
+      panel?.toggleAttribute('hidden', !v);
+      input?.setAttribute('aria-expanded', String(v));
+    };
+    const filter = () => {
+      const q = (input?.value ?? '').toLowerCase();
+      for (const o of options()) {
+        const matches = !q || o.optionLabel.toLowerCase().includes(q);
+        const host = o as unknown as HTMLElement;
+        host.style.display = matches ? '' : 'none';
+      }
+    };
+    input?.addEventListener('focus', () => { filter(); setOpen(true); });
+    input?.addEventListener('input', () => {
+      filter();
+      setOpen(true);
+      setFormValue(this.#internals, input.value || null);
+    });
+    input?.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Escape') setOpen(false);
+      if (ke.key === 'Enter') {
+        const first = options().find((o) => (o as unknown as HTMLElement).style.display !== 'none');
+        if (first) {
+          input.value = first.optionLabel;
+          this.setAttribute('value', first.optionValue);
+          setFormValue(this.#internals, first.optionValue);
+          this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: first.optionValue } }));
+          setOpen(false);
+        }
+      }
+    });
+    document.addEventListener('click', () => setOpen(false));
+    this.addEventListener('click', (e) => {
+      const opt = (e as MouseEvent).composedPath().find((n) => (n as Element)?.tagName === 'LL-OPTION') as unknown as Option | undefined;
+      if (!opt || !input) return;
+      input.value = opt.optionLabel;
+      this.setAttribute('value', opt.optionValue);
+      setFormValue(this.#internals, opt.optionValue);
+      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: opt.optionValue } }));
+      setOpen(false);
+    });
   }
 }
 class SearchInput extends TextInputBase {
@@ -337,6 +535,8 @@ const extraCss = `
   .slider-row output{font-family:${FONT.mono};font-size:var(--text-13,13px);min-width:3ch;text-align:right}
   .file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .file-names{font-size:var(--text-13,13px);color:${COLOR.slate}}
+  :host([size="sm"]) input:not([type="checkbox"]):not([type="radio"]),:host([size="sm"]) select,:host([size="sm"]) textarea{min-height:36px;padding:7px 10px;font-size:var(--text-13,13px)}
+  :host([size="lg"]) input:not([type="checkbox"]):not([type="radio"]),:host([size="lg"]) select,:host([size="lg"]) textarea{min-height:52px;padding:12px 16px;font-size:var(--text-15,15px)}
 `;
 export function registerForms(): void {
   defineElement('ll-form', Form);
@@ -345,6 +545,8 @@ export function registerForms(): void {
   defineElement('ll-input', TextInput);
   defineElement('ll-textarea', Textarea);
   defineElement('ll-select', Select);
+  defineElement('ll-native-select', NativeSelect);
+  defineElement('ll-option', Option);
   defineElement('ll-combobox', Combobox);
   defineElement('ll-checkbox', Checkbox);
   defineElement('ll-radio', Radio);

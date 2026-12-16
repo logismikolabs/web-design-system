@@ -22,7 +22,7 @@
   <a href="#catalogue"><img src="https://img.shields.io/badge/Catalogue-334155?style=for-the-badge" alt="Catalogue" /></a>
 </p>
 
-`web-design-system` is the Logismiko Labs design system as code: 152 Custom Elements (plus the token layer they share) for websites and web applications, styled with the brand palette used across Logismiko Labs sites and docs (deep navy `#0b1220`, teal `#0d9488`, bright teal `#2dd4bf`, amber accent `#fbbf24`). No framework, no runtime dependencies, no build step required on the consumer side. One import registers every element.
+`web-design-system` is the Logismiko Labs design system as code: 180 Custom Elements (plus the token layer they share) for websites and web applications, styled with the brand palette used across Logismiko Labs sites and docs (deep navy `#0b1220`, teal `#0d9488`, bright teal `#2dd4bf`, amber accent `#fbbf24`). No framework, no runtime dependencies, no build step required on the consumer side. One import registers every element.
 
 Research note: mainstream systems ship 37-82 components (GOV.UK 37, Material 37, Carbon 42, USWDS 48, Shoelace/Web Awesome about 58, Primer 62). This library reaches 150+ by also shipping the layout primitives, form variants, page sections, and formatting utilities a product team needs daily, each one a real, styled, usable element rather than a wrapper stub.
 
@@ -84,14 +84,14 @@ Live demos of buttons, forms, tabs, dialogs, toasts, and more run on the [docume
 
 ## Catalogue
 
-152 components in 11 families. Every tag below is registered by importing the package; the same list is exported as `COMPONENTS`.
+180 components in 12 families. Every tag below is registered by importing the package; the same list is exported as `COMPONENTS`.
 
 | Family | Count | Examples |
 | --- | --- | --- |
 | Layout | 14 | `ll-container`, `ll-stack`, `ll-grid`, `ll-sidebar`, `ll-section` |
 | Typography | 10 | `ll-display`, `ll-heading`, `ll-lead`, `ll-eyebrow`, `ll-blockquote` |
 | Actions | 12 | `ll-button`, `ll-icon-button`, `ll-toggle-button`, `ll-copy-button` |
-| Forms | 24 | `ll-input`, `ll-select`, `ll-checkbox`, `ll-switch`, `ll-slider`, `ll-rating` |
+| Forms | 26 | `ll-input`, `ll-select`, `ll-checkbox`, `ll-switch`, `ll-slider`, `ll-rating` |
 | Feedback | 14 | `ll-alert`, `ll-toast`, `ll-progress-bar`, `ll-skeleton`, `ll-badge` |
 | Navigation | 16 | `ll-tabs`, `ll-accordion`, `ll-dropdown`, `ll-pagination`, `ll-steps` |
 | Data display | 20 | `ll-card`, `ll-table`, `ll-stat`, `ll-chart-bar`, `ll-carousel` |
@@ -99,6 +99,7 @@ Live demos of buttons, forms, tabs, dialogs, toasts, and more run on the [docume
 | Media | 6 | `ll-gallery`, `ll-lightbox`, `ll-video-embed`, `ll-audio-player` |
 | Sections | 16 | `ll-header`, `ll-hero`, `ll-pricing-card`, `ll-testimonial`, `ll-cta-band` |
 | Utilities | 12 | `ll-format-bytes`, `ll-relative-time`, `ll-theme-toggle`, `ll-include` |
+| Advanced | 26 | `ll-calendar`, `ll-data-table`, `ll-chart`, `ll-input-otp`, `ll-resizable`, `ll-app-sidebar` |
 
 ---
 

@@ -7,6 +7,16 @@ export interface ComponentInfo {
   name: string;
   category: string;
   description: string;
+  /** Attribute summary for docs (defaults are derived in docs generation). */
+  props?: string;
+  /** Custom events emitted, beyond native input/change/click. */
+  events?: string[];
+  /** Slot names beyond the default slot. */
+  slots?: string[];
+  /** Live example HTML used on the component docs page. */
+  example?: string;
+  /** Accessibility notes for the component docs page. */
+  a11y?: string;
 }
 
 export const COMPONENTS: ComponentInfo[] = [
@@ -55,8 +65,10 @@ export const COMPONENTS: ComponentInfo[] = [
   { tag: 'll-form-row', name: 'Form Row', category: 'Forms', description: 'Two-column form row that stacks on mobile.' },
   { tag: 'll-input', name: 'Input', category: 'Forms', description: 'Text input with label, help text, and validation messages.' },
   { tag: 'll-textarea', name: 'Textarea', category: 'Forms', description: 'Multi-line text input with the same label and validation behavior.' },
-  { tag: 'll-select', name: 'Select', category: 'Forms', description: 'Native select with slotted options.' },
-  { tag: 'll-combobox', name: 'Combobox', category: 'Forms', description: 'Text input with a datalist of slotted options.' },
+  { tag: 'll-select', name: 'Select', category: 'Forms', description: 'Custom listbox select with ll-option children, keyboard support, and form participation.' },
+  { tag: 'll-native-select', name: 'Native Select', category: 'Forms', description: 'Native select element with slotted options, for maximum platform behavior.' },
+  { tag: 'll-option', name: 'Option', category: 'Forms', description: 'One option inside ll-select or ll-combobox, with value, label, and selected state.' },
+  { tag: 'll-combobox', name: 'Combobox', category: 'Forms', description: 'Editable combobox: filter ll-option children as you type, Enter or click to commit.' },
   { tag: 'll-checkbox', name: 'Checkbox', category: 'Forms', description: 'Form-associated checkbox with slotted label.' },
   { tag: 'll-radio', name: 'Radio', category: 'Forms', description: 'Form-associated radio for ll-radio-group.' },
   { tag: 'll-radio-group', name: 'Radio Group', category: 'Forms', description: 'Coordinates ll-radio children into one exclusive group.' },
@@ -173,6 +185,33 @@ export const COMPONENTS: ComponentInfo[] = [
   { tag: 'll-current-year', name: 'Current Year', category: 'Utilities', description: 'Renders the current year for footers.' },
   { tag: 'll-external-link', name: 'External Link', category: 'Utilities', description: 'Link that opens in a new tab with a trailing external icon.' },
   { tag: 'll-print-only', name: 'Print Only', category: 'Utilities', description: 'Content shown only when printing.' },
+  // Advanced (shadcn-parity additions)
+  { tag: 'll-calendar', name: 'Calendar', category: 'Advanced', description: 'Month grid calendar with keyboard navigation, min/max bounds, and ll-change selection events.' },
+  { tag: 'll-date-picker', name: 'Date Picker', category: 'Advanced', description: 'Button plus popover calendar for picking a single date, form-associated.' },
+  { tag: 'll-data-table', name: 'Data Table', category: 'Advanced', description: 'Sortable, filterable, paginated table rendered from columns and rows JSON.' },
+  { tag: 'll-alert-dialog', name: 'Alert Dialog', category: 'Advanced', description: 'Modal confirmation dialog that resists backdrop and Escape dismissal unless marked dismissible.' },
+  { tag: 'll-collapsible', name: 'Collapsible', category: 'Advanced', description: 'Single disclosure with trigger slot and animated chevron state.' },
+  { tag: 'll-toggle-group', name: 'Toggle Group', category: 'Advanced', description: 'Coordinates ll-toggle-button children into exclusive or multiple selection.' },
+  { tag: 'll-separator', name: 'Separator', category: 'Advanced', description: 'Semantic separator (horizontal or vertical) with optional centered label.' },
+  { tag: 'll-scroll-area', name: 'Scroll Area', category: 'Advanced', description: 'Bounded scroll viewport with thin styled scrollbars.' },
+  { tag: 'll-resizable', name: 'Resizable', category: 'Advanced', description: 'Two panes with a draggable, keyboard-adjustable divider.' },
+  { tag: 'll-input-otp', name: 'Input OTP', category: 'Advanced', description: 'One-time-code segmented input with auto-advance, paste, and ll-complete event.' },
+  { tag: 'll-input-group', name: 'Input Group', category: 'Advanced', description: 'Input with leading and trailing addon slots inside one bordered group.' },
+  { tag: 'll-item', name: 'Item', category: 'Advanced', description: 'Media plus title, description, and actions row for lists and menus.' },
+  { tag: 'll-label', name: 'Label', category: 'Advanced', description: 'Standalone label element for custom controls, with optional for linkage.' },
+  { tag: 'll-attachment', name: 'Attachment', category: 'Advanced', description: 'File attachment card with type icon, size, and optional remove action.' },
+  { tag: 'll-bubble', name: 'Bubble', category: 'Advanced', description: 'Chat bubble for incoming or outgoing messages.' },
+  { tag: 'll-marker', name: 'Marker', category: 'Advanced', description: 'Centered uppercase marker label between hairlines.' },
+  { tag: 'll-direction', name: 'Direction', category: 'Advanced', description: 'Sets dir=ltr or dir=rtl for its subtree (internationalization).' },
+  { tag: 'll-message', name: 'Message', category: 'Advanced', description: 'Chat message row: avatar, author, time, and bubble body.' },
+  { tag: 'll-message-scroller', name: 'Message Scroller', category: 'Advanced', description: 'Chat scroll container that autoscrolls to the newest message.' },
+  { tag: 'll-questionnaire', name: 'Questionnaire', category: 'Advanced', description: 'Multi-step form wizard with progress bar and ll-complete submission.' },
+  { tag: 'll-app-sidebar', name: 'App Sidebar', category: 'Advanced', description: 'Application sidebar shell with header, nav, footer slots and collapsed mode.' },
+  { tag: 'll-navigation-menu', name: 'Navigation Menu', category: 'Advanced', description: 'Top-level navigation bar container for ll-nav-menu-item dropdowns.' },
+  { tag: 'll-nav-menu-item', name: 'Navigation Menu Item', category: 'Advanced', description: 'Nav item with a hover/focus dropdown panel of links.' },
+  { tag: 'll-menubar', name: 'Menubar', category: 'Advanced', description: 'Horizontal menubar coordinating ll-menu dropdowns.' },
+  { tag: 'll-context-menu', name: 'Context Menu', category: 'Advanced', description: 'Right-click (or keyboard) menu anchored to its trigger area.' },
+  { tag: 'll-chart', name: 'Chart', category: 'Advanced', description: 'Bar, line, or area chart rendered as accessible SVG from JSON data.' },
 ];
 
 export const COMPONENT_TAGS: string[] = COMPONENTS.map((c) => c.tag);

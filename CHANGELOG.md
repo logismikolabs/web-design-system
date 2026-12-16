@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.0 - 2026-12-16
+
+shadcn/ui parity pass: coverage and documentation quality.
+
+- New components (28): `ll-calendar`, `ll-date-picker`, `ll-data-table` (sorting, filtering, pagination), `ll-alert-dialog`, `ll-collapsible`, `ll-toggle-group`, `ll-separator`, `ll-scroll-area`, `ll-resizable`, `ll-input-otp`, `ll-input-group`, `ll-item`, `ll-label`, `ll-attachment`, `ll-bubble`, `ll-marker`, `ll-direction`, `ll-message`, `ll-message-scroller`, `ll-questionnaire`, `ll-app-sidebar`, `ll-navigation-menu`, `ll-nav-menu-item`, `ll-menubar`, `ll-context-menu`, `ll-chart`, `ll-native-select`, and `ll-option`.
+- `ll-select` is now a custom listbox (button trigger, ll-option children, keyboard support) and `ll-combobox` is a filtering combobox; the previous native implementation continues as `ll-native-select`.
+- Button gains `outline` and `link` variants; form controls gain `size="sm|lg"`.
+- Per-component documentation pages generated from the catalogue (live demo, code, API tables, accessibility notes, when-to-use guidance) at `docs/components/`.
+- Accessibility smoke test with axe-core over a composed showcase fragment.
+
 ## 0.1.0 - 2026-12-16
 
 - Initial release of `web-design-system`: 152 zero-dependency web components in the Logismiko Labs design system (deep navy, teal, amber accent), built as framework-free Custom Elements with shadow DOM.

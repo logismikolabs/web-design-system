@@ -20,6 +20,10 @@ export const buttonCss = `
   .btn--danger:hover{filter:brightness(1.05)}
   .btn--ghost{background:transparent;border-color:transparent;color:${COLOR.tealDark}}
   .btn--ghost:hover{background:${COLOR.mist}}
+  .btn--outline{background:transparent;border-color:${COLOR.tealDark};color:${COLOR.tealDark}}
+  .btn--outline:hover{background:var(--color-teal-tint,#f0fdfa)}
+  .btn--link{background:none;border-color:transparent;color:${COLOR.tealDark};padding-inline:4px}
+  .btn--link:hover{background:none;text-decoration:underline;text-underline-offset:3px}
   .btn--sm{min-height:36px;padding:6px 14px;font-size:var(--text-13,13px)}
   .btn--lg{min-height:52px;padding:14px 26px;font-size:var(--text-15,15px)}
   .spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
@@ -99,7 +103,7 @@ class ToggleButton extends BaseElement {
       this.toggleAttribute('pressed', next);
       const btn = this.query<HTMLButtonElement>('button');
       btn?.setAttribute('aria-pressed', String(next));
-      this.dispatchEvent(new CustomEvent('ll-toggle', { bubbles: true, composed: true, detail: { pressed: next } }));
+      this.dispatchEvent(new CustomEvent('ll-toggle', { bubbles: true, composed: true, detail: { pressed: next, source: this } }));
     });
   }
 }

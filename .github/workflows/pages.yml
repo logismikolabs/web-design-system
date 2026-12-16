@@ -45,6 +45,7 @@ jobs:
           cp -r docs/* _site/
           cp -r dist/* _site/assets/components/
           if [ -d assets ]; then cp -r assets/* _site/assets/; fi
+          node scripts/generate-docs.mjs _site/components
 
       - uses: actions/upload-pages-artifact@v5
         with:
