@@ -5,8 +5,8 @@ export const buttonCss = `
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     font-family:${FONT.sans};font-weight:600;font-size:var(--text-14,14px);line-height:1.2;
-    min-height:var(--touch-target,44px);padding:10px 18px;border-radius:var(--radius-pill,999px);
-    border:1px solid ${COLOR.line};background:${COLOR.surface};color:${COLOR.ink};
+    min-height:var(--touch-target,44px);padding:10px 18px;border-radius:var(--ll-btn-radius,var(--radius-pill,999px));
+    border:1px solid ${COLOR.line};border-right-width:var(--ll-btn-brw,1px);background:${COLOR.surface};color:${COLOR.ink};
     cursor:pointer;text-decoration:none;transition:background .15s ease,border-color .15s ease;
   }
   .btn:hover{background:${COLOR.mist}}
@@ -78,10 +78,11 @@ class ButtonGroup extends BaseElement {
   connectedCallback(): void {
     this.render('<slot></slot>', `
       :host{display:inline-flex}
-      ::slotted(*) { border-radius: 0; }
-      ::slotted(:first-child) { border-radius: var(--radius-pill,999px) 0 0 var(--radius-pill,999px); }
-      ::slotted(:last-child) { border-radius: 0 var(--radius-pill,999px) var(--radius-pill,999px) 0; }
-      ::slotted(:not(:last-child)) { border-right: none; }
+      ::slotted(*) { --ll-btn-radius: 0px; }
+      ::slotted(:first-child) { --ll-btn-radius: var(--radius-pill,999px) 0 0 var(--radius-pill,999px); }
+      ::slotted(:last-child) { --ll-btn-radius: 0 var(--radius-pill,999px) var(--radius-pill,999px) 0; }
+      ::slotted(:only-child) { --ll-btn-radius: var(--radius-pill,999px); --ll-btn-brw: 1px; }
+      ::slotted(:not(:last-child)) { --ll-btn-brw: 0; }
     `);
   }
 }
@@ -167,7 +168,7 @@ class SplitButton extends BaseElement {
       .toggle{border-radius:0 999px 999px 0;padding:10px 12px;border-left:none}
       .panel{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:200px;background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:12px;box-shadow:var(--shadow-card,0 10px 30px rgb(15 23 42 / .08));padding:6px;z-index:var(--z-overlay,200)}
       .panel.open{display:block}
-      ::slotted([slot="menu"] a),::slotted([slot="menu"]) a{display:flex;align-items:center;min-height:40px;padding:6px 10px;border-radius:8px;color:${COLOR.ink};text-decoration:none}
+      ::slotted([slot="menu"] a),::slotted([slot="menu"]) a{display:flex;align-items:center;min-height:var(--touch-target,44px);padding:6px 10px;border-radius:8px;color:${COLOR.ink};text-decoration:none}
     `);
     const toggle = this.query('.toggle');
     const panel = this.query('.panel');

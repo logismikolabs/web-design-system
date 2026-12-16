@@ -117,6 +117,7 @@ Focus rings always use teal (`#0f766e` on light, `#2dd4bf` on dark), never the a
 npm run typecheck   # Type-check with TypeScript
 npm run build       # Compile ESM + .d.ts to dist/, copy tokens.css
 npm test            # Smoke + behavior tests with Vitest (jsdom)
+npm run test:visual # Browser layout audit of every component page (Playwright, desktop + mobile)
 ```
 
 ## Changelog

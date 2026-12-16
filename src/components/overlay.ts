@@ -20,7 +20,7 @@ class Dialog extends BaseElement {
       .body{padding:18px 20px;line-height:1.6;color:${COLOR.slate}}
       .foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid ${COLOR.line}}
       .foot:empty{display:none}
-      .close{display:inline-flex;border:none;background:none;cursor:pointer;color:${COLOR.slate};padding:6px;border-radius:8px}
+      .close{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-target,44px);height:var(--touch-target,44px);border:none;background:none;cursor:pointer;color:${COLOR.slate};padding:6px;border-radius:8px}
       .close:hover{color:${COLOR.ink};background:${COLOR.mist}}
       .close:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
     `);
@@ -61,13 +61,14 @@ class Drawer extends BaseElement {
       :host{display:inline-block}
       .scrim{position:fixed;inset:0;background:rgba(11,18,32,.55);z-index:var(--z-overlay,200)}
       .panel{position:fixed;z-index:calc(var(--z-overlay,200) + 1);background:${COLOR.surface};color:${COLOR.ink};font-family:${FONT.sans};display:flex;flex-direction:column;box-shadow:var(--shadow-hero,0 24px 60px rgb(0 0 0 / .45))}
+      .panel[hidden],.scrim[hidden]{display:none}
       .panel--right{top:0;right:0;height:100%;width:min(380px,90vw)}
       .panel--left{top:0;left:0;height:100%;width:min(380px,90vw)}
       .panel--top{top:0;left:0;width:100%;max-height:80vh}
       .panel--bottom{bottom:0;left:0;width:100%;max-height:80vh}
       .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid ${COLOR.line};font-weight:700}
       .body{padding:18px 20px;overflow-y:auto;line-height:1.6}
-      .close{display:inline-flex;border:none;background:none;cursor:pointer;color:${COLOR.slate};padding:6px;border-radius:8px}
+      .close{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-target,44px);height:var(--touch-target,44px);border:none;background:none;cursor:pointer;color:${COLOR.slate};padding:6px;border-radius:8px}
       .close:hover{color:${COLOR.ink};background:${COLOR.mist}}
       .close:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
     `);
@@ -288,9 +289,11 @@ class Gallery extends BaseElement {
       ::slotted(img){width:100%;height:auto;display:block}
       .slot-main-img{width:100%}
       .thumbs{display:flex;gap:10px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+      .thumbs slot{display:none}
       .thumbs button{border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;flex-shrink:0;line-height:0}
       .thumbs button[aria-current="true"]{border-color:${COLOR.tealDark}}
       .thumbs ::slotted(img){width:88px;height:64px;object-fit:cover;border-radius:8px;display:block}
+      .thumbs button img{width:88px;height:64px;object-fit:cover;border-radius:8px;display:block}
     `);
     const mainSlot = this.shadow.querySelector('slot[name="main"]') as HTMLSlotElement | null;
     const thumbSlot = this.shadow.querySelector('slot:not([name])') as HTMLSlotElement | null;
@@ -303,7 +306,11 @@ class Gallery extends BaseElement {
       btn.addEventListener('click', () => {
         const src = (thumb as HTMLImageElement).src;
         const alt = (thumb as HTMLImageElement).alt ?? '';
-        if (mainSlot) {
+        const mainImg = mainSlot?.assignedElements()[0] as HTMLImageElement | undefined;
+        if (mainImg) {
+          mainImg.src = src;
+          mainImg.alt = alt;
+        } else if (mainSlot) {
           mainSlot.innerHTML = `<img src="${src.replaceAll('"', '&quot;')}" alt="${alt.replaceAll('"', '&quot;')}" style="width:100%;height:auto;display:block">`;
         }
         this.shadow.querySelectorAll('.thumbs button').forEach((b) => b.removeAttribute('aria-current'));
@@ -326,6 +333,7 @@ class Lightbox extends BaseElement {
       :host{display:inline-block}
       .thumb{border:none;background:none;padding:0;cursor:zoom-in;line-height:0;border-radius:12px}
       .thumb:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:2px}
+      .thumb ::slotted(img){width:120px;height:auto;display:block;border-radius:12px}
       dialog{border:none;padding:0;background:transparent;max-width:min(1100px,94vw);max-height:92vh}
       dialog::backdrop{background:rgba(11,18,32,.82)}
       .full ::slotted(img){width:100%;height:auto;display:block;border-radius:12px}

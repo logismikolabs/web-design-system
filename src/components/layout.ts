@@ -1,15 +1,5 @@
 import { BaseElement, COLOR, defineElement, FONT } from '../internal/base.js';
 
-type Ctor = new () => HTMLElement;
-
-function staticEl(hostCss: string, css: string, html = '<slot></slot>'): Ctor {
-  return class extends BaseElement {
-    connectedCallback(): void {
-      this.render(html, `:host{${hostCss}} ${css}`);
-    }
-  } as Ctor;
-}
-
 const containerCss = `
   .wrap { max-width: var(--layout-max, 1180px); margin-inline: auto; padding-inline: var(--space-5, 1.25rem); width: 100%; }
   .wrap--narrow { max-width: var(--layout-narrow, 860px); }

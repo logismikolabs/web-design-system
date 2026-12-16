@@ -213,7 +213,7 @@ class MenuItem extends BaseElement {
       : `<button type="button" role="menuitem" ${disabled ? 'disabled' : ''}>${inner}</button>`;
     this.render(html, `
       :host{display:block}
-      a,button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;border-radius:8px;border:none;background:none;font:inherit;font-weight:600;font-size:var(--text-14,14px);color:${COLOR.ink};text-decoration:none;cursor:pointer;text-align:left}
+      a,button{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--touch-target,44px);padding:8px 10px;border-radius:8px;border:none;background:none;font:inherit;font-weight:600;font-size:var(--text-14,14px);color:${COLOR.ink};text-decoration:none;cursor:pointer;text-align:left}
       a:hover,button:hover{background:${COLOR.mist}}
       a:focus-visible,button:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:-2px}
       [disabled],[aria-disabled="true"]{opacity:.5;pointer-events:none}

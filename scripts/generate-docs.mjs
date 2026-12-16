@@ -58,21 +58,21 @@ const META = {
     props: [['columns', 'JSON array', 'Columns as {key,label,sortable} objects'], ['rows', 'JSON array', 'Row objects keyed by column key'], ['page-size', 'number', 'Rows per page (default 10)'], ['filter', 'boolean', 'Show the filter input'], ['caption', 'string', 'Table caption']],
     events: [],
     slots: [],
-    example: '<ll-data-table filter page-size="5"\n  columns=\'[{"key":"name","label":"Name","sortable":true},{"key":"size","label":"Size (MB)"}]\'\n  rows=\'[{"name":"alpha","size":12},{"name":"beta","size":4}]\'></ll-data-table>',
+    example: '<ll-data-table filter page-size="5"\n  columns=\'[{"key":"name","label":"Name","sortable":true},{"key":"status","label":"Status"}]\'\n  rows=\'[{"name":"deps","status":"passed"},{"name":"size","status":"passed"},{"name":"secrets","status":"passed"},{"name":"build","status":"warned"}]\'></ll-data-table>',
     a11y: 'Sort buttons expose aria-sort on headers; filter and pager are labeled; row count is announced politely.',
   },
   'll-dialog': {
     props: [['label', 'string', 'Accessible name for the dialog']],
     events: [['ll-close', 'Emitted when the dialog closes']],
     slots: ['title', '(default) Body content', 'footer'],
-    example: '<ll-button id="open-it">Open</ll-button>\n<ll-dialog label="Confirm" id="confirm">\n  <span slot="title">Ship it?</span>\n  <p>Checks are green.</p>\n  <ll-button slot="footer" variant="primary">Ship</ll-button>\n</ll-dialog>',
+    example: '<ll-button onclick="this.nextElementSibling.show()">Open dialog</ll-button>\n<ll-dialog label="Confirm">\n  <span slot="title">Ship it?</span>\n  <p>Checks are green and the size report is attached.</p>\n  <ll-button slot="footer" variant="primary">Ship</ll-button>\n</ll-dialog>',
     a11y: 'Native dialog element: modal backdrop, Escape closes by default, focus is trapped by the platform showModal path.',
   },
   'll-tabs': {
     props: [],
     events: [],
     slots: ['tab (ll-tab children)', 'panel (ll-tab-panel children in the same order)'],
-    example: '<ll-tabs>\n  <ll-tab slot="tab" selected>Overview</ll-tab>\n  <ll-tab slot="tab">Budgets</ll-tab>\n  <ll-tab-panel slot="panel" selected>Scan summary.</ll-tab-panel>\n  <ll-tab-panel slot="panel">Size budgets.</ll-tab-panel>\n</ll-tabs>',
+    example: '<ll-tabs>\n  <ll-tab slot="tab" selected>Overview</ll-tab>\n  <ll-tab slot="tab">Budgets</ll-tab>\n  <ll-tab slot="tab">Report</ll-tab>\n  <ll-tab-panel slot="panel" selected>One scan covers config, dependencies, assets, size, secrets, and permissions.</ll-tab-panel>\n  <ll-tab-panel slot="panel">Simple under 15 MB, medium under 25 MB store delivery size.</ll-tab-panel>\n  <ll-tab-panel slot="panel">JSON, Markdown, and HTML reports land as CI artifacts.</ll-tab-panel>\n</ll-tabs>',
     a11y: 'tablist/tab/tabpanel roles; Left and Right arrows move between tabs; only the selected tab is tabbable.',
   },
   'll-toggle-group': {
@@ -86,7 +86,7 @@ const META = {
     props: [['length', 'number', 'Digit count (default 6)'], ['label', 'string', 'Group aria-label'], ['value', 'string', 'Initial code']],
     events: [['ll-change', 'detail.value is the partial code'], ['ll-complete', 'Fires when every box is filled, detail.value is the full code']],
     slots: [],
-    example: '<ll-input-otp length="4" label="Verification code"></ll-input-otp>',
+    example: '<ll-input-otp length="4" label="Verification code" value="4821"></ll-input-otp>',
     a11y: 'Each box is labeled by position; auto-advance on type, Backspace returns to the previous box, paste distributes digits.',
   },
   'll-chart': {
@@ -192,16 +192,17 @@ function genericExample(c) {
     'll-toggle-button': '<ll-toggle-button value="grid" pressed>Grid view</ll-toggle-button>',
     'll-copy-button': '<ll-copy-button text="npm install web-design-system"></ll-copy-button>',
     'll-close-button': '<ll-close-button label="Close"></ll-close-button>',
-    'll-fab': '<p>Fixed to the bottom-right of the viewport:</p><ll-fab icon="plus" label="Create action"></ll-fab>',
+    'll-fab': '<p>Fixed to the bottom-right of the viewport:</p><ll-fab icon="plus" label="Create action">Create</ll-fab>',
     'll-split-button': '<ll-split-button label="Publish">Publish</ll-split-button>',
+    'll-download-button': '<ll-download-button href="../llms.txt" download="llms.txt">llms.txt</ll-download-button>',
     'll-print-button': '<ll-print-button></ll-print-button>',
     'll-back-to-top': '<p>The button appears after scrolling 600px. Force it visible with the always attribute:</p><ll-back-to-top always></ll-back-to-top>',
     'll-cluster': '<ll-cluster><ll-chip>Playwright</ll-chip><ll-chip>Node</ll-chip><ll-chip>SQLite</ll-chip></ll-cluster>',
     'll-grid': '<ll-grid min="180px"><ll-card><p>One</p></ll-card><ll-card><p>Two</p></ll-card><ll-card><p>Three</p></ll-card></ll-grid>',
-    'll-sidebar': '<ll-sidebar><nav slot="side"><a href="#">Overview</a> <a href="#">Releases</a></nav><main><p>Main column content.</p></main></ll-sidebar>',
+    'll-sidebar': '<ll-sidebar><nav slot="side"><a href="#" style="display:block;padding:6px 0">Overview</a><a href="#" style="display:block;padding:6px 0">Releases</a></nav><main><p>Main column content.</p></main></ll-sidebar>',
     'll-cover': '<ll-cover><h2>Centered cover block</h2></ll-cover>',
     'll-center': '<ll-center><p>Centered on both axes.</p></ll-center>',
-    'll-frame': '<ll-frame ratio="16/9"><ll-image src="../favicon.svg" alt="Logismiko Labs mark"></ll-image></ll-frame>',
+    'll-frame': '<div style="max-width:360px"><ll-frame ratio="16/9"><ll-image src="../favicon.svg" alt="Logismiko Labs mark"></ll-image></ll-frame></div>',
     'll-spacer': '<p>Above</p><ll-spacer size="2rem"></ll-spacer><p>Below</p>',
     'll-section': '<ll-section shade="muted"><ll-heading level="3">Section</ll-heading><ll-text>Section body copy.</ll-text></ll-section>',
     'll-columns': '<ll-columns cols="2"><p>Left column.</p><p>Right column.</p></ll-columns>',
@@ -219,7 +220,7 @@ function genericExample(c) {
     'll-form-field': '<ll-form-field><span slot="label">Email</span><ll-input type="email" placeholder="you@example.com"></ll-input></ll-form-field>',
     'll-form-row': '<ll-form-row><ll-input label="First name"></ll-input><ll-input label="Last name"></ll-input></ll-form-row>',
     'll-textarea': '<ll-textarea label="Notes" rows="3" placeholder="What changed?"></ll-textarea>',
-    'll-native-select': '<ll-native-select label="Tier"><option value="simple">Simple</option><option value="medium" selected>Medium</option></ll-native-select>',
+    'll-native-select': '<ll-native-select label="Tier"><ll-option value="simple">Simple</ll-option><ll-option value="medium" selected>Medium</ll-option></ll-native-select>',
     'll-option': '<ll-select label="Tier"><ll-option value="simple">Simple</ll-option><ll-option value="medium" selected>Medium</ll-option></ll-select>',
     'll-combobox': '<ll-combobox label="Framework" placeholder="Search"><ll-option value="react">React</ll-option><ll-option value="vue">Vue</ll-option></ll-combobox>',
     'll-checkbox': '<ll-checkbox checked>Gate on size growth</ll-checkbox>',
@@ -240,13 +241,13 @@ function genericExample(c) {
     'll-url-input': '<ll-url-input label="Docs URL" placeholder="https://example.com/docs"></ll-url-input>',
     'll-tel-input': '<ll-tel-input label="Phone" placeholder="+91 00000 00000"></ll-tel-input>',
     'll-callout': '<ll-callout variant="info">Budgets are declared up front and gated in CI.</ll-callout>',
-    'll-toast': '<ll-toast variant="success">Release gates passed.</ll-toast>',
+    'll-toast': '<ll-toast variant="success" duration="0">Release gates passed.</ll-toast>',
     'll-progress-ring': '<ll-progress-ring value="72" max="100" label="Upload"></ll-progress-ring>',
     'll-chip': '<ll-chip>TypeScript</ll-chip>',
     'll-tag': '<ll-tag>stable</ll-tag>',
     'll-inline-message': '<ll-inline-message variant="success">Saved.</ll-inline-message>',
     'll-empty-state': '<ll-empty-state><span slot="title">No baselines yet</span><p>Capture a baseline to start visual regression.</p></ll-empty-state>',
-    'll-loading-overlay': '<div style="position:relative;height:120px;border:1px solid #e2e8f0;border-radius:12px"><p style="padding:16px">Content behind the overlay.</p><ll-loading-overlay label="Loading"></ll-loading-overlay></div>',
+    'll-loading-overlay': '<div style="border:1px solid #e2e8f0;border-radius:12px"><ll-loading-overlay active><p style="padding:18px">Content behind the overlay.</p></ll-loading-overlay></div>',
     'll-nav': '<ll-nav label="Primary"><a href="#" aria-current="page">Overview</a><a href="#">Budgets</a><a href="#">Results</a></ll-nav>',
     'll-breadcrumb': '<ll-breadcrumb><ll-breadcrumb-item href="#">Docs</ll-breadcrumb-item><ll-breadcrumb-item href="#" aria-current="page">Components</ll-breadcrumb-item></ll-breadcrumb>',
     'll-breadcrumb-item': '<ll-breadcrumb><ll-breadcrumb-item href="#">Docs</ll-breadcrumb-item><ll-breadcrumb-item href="#" aria-current="page">Components</ll-breadcrumb-item></ll-breadcrumb>',
@@ -259,63 +260,63 @@ function genericExample(c) {
     'll-menu-item': '<ll-menu label="Capture actions"><ll-menu-item>Capture</ll-menu-item><ll-menu-item>Compare</ll-menu-item></ll-menu>',
     'll-menu-label': '<ll-menu label="Capture actions"><ll-menu-label>Capture</ll-menu-label><ll-menu-item>Desktop</ll-menu-item><ll-menu-item>Mobile</ll-menu-item></ll-menu>',
     'll-dropdown': '<ll-dropdown label="Actions"><ll-menu-item>Capture</ll-menu-item><ll-menu-item>Compare</ll-menu-item></ll-dropdown>',
-    'll-steps': '<ll-steps><ll-step state="done">Capture</ll-step><ll-step state="current">Compare</ll-step><ll-step>Report</ll-step></ll-steps>',
-    'll-step': '<ll-steps><ll-step state="done">Capture</ll-step><ll-step state="current">Compare</ll-step><ll-step>Report</ll-step></ll-steps>',
+    'll-steps': '<ll-steps><ll-step state="complete">Capture</ll-step><ll-step state="current">Compare</ll-step><ll-step>Report</ll-step></ll-steps>',
+    'll-step': '<ll-steps><ll-step state="complete">Capture</ll-step><ll-step state="current">Compare</ll-step><ll-step>Report</ll-step></ll-steps>',
     'll-table': '<ll-table caption="Release checks"><table><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody><tr><td>Size budget</td><td>passed</td></tr><tr><td>Secrets scan</td><td>passed</td></tr></tbody></table></ll-table>',
     'll-list': '<ll-list><ll-list-item>Discovery: 26 pages</ll-list-item><ll-list-item>Capture: 7.69 s</ll-list-item></ll-list>',
     'll-list-item': '<ll-list><ll-list-item>Discovery: 26 pages</ll-list-item><ll-list-item>Capture: 7.69 s</ll-list-item></ll-list>',
     'll-avatar-group': '<ll-avatar-group><ll-avatar name="Ada Lovelace"></ll-avatar><ll-avatar name="Alan Turing"></ll-avatar></ll-avatar-group>',
     'll-stat': '<ll-stat><span slot="label">Pages captured</span><span slot="value">26</span>one run</ll-stat>',
     'll-key-value': '<ll-key-value><dt>Engine</dt><dd>Playwright</dd><dt>Runtime</dt><dd>Node 22</dd></ll-key-value>',
-    'll-description-list': '<ll-description-list><div><dt>Runtime</dt><dd>Node 22</dd></div><div><dt>License</dt><dd>MIT</dd></div></ll-description-list>',
+    'll-description-list': '<ll-description-list><dt>Runtime</dt><dd>Node 22</dd><dt>License</dt><dd>MIT</dd></ll-description-list>',
     'll-code-block': '<ll-code-block language="bash">npm install web-design-system</ll-code-block>',
-    'll-image': '<ll-image src="../favicon.svg" alt="Logismiko Labs mark" ratio="4/3"></ll-image>',
-    'll-figure': '<ll-figure><ll-image src="../favicon.svg" alt="Logismiko Labs mark"></ll-image><span slot="caption">The Logismiko Labs mark.</span></ll-figure>',
+    'll-image': '<div style="max-width:320px"><ll-image src="../favicon.svg" alt="Logismiko Labs mark" ratio="4/3"></ll-image></div>',
+    'll-figure': '<div style="max-width:320px"><ll-figure><ll-image src="../favicon.svg" alt="Logismiko Labs mark"></ll-image><span slot="caption">The Logismiko Labs mark.</span></ll-figure></div>',
     'll-timeline': '<ll-timeline><ll-timeline-item time="09:30">Discovery finished</ll-timeline-item><ll-timeline-item time="09:41">Capture finished</ll-timeline-item></ll-timeline>',
     'll-timeline-item': '<ll-timeline><ll-timeline-item time="09:30">Discovery finished</ll-timeline-item><ll-timeline-item time="09:41">Capture finished</ll-timeline-item></ll-timeline>',
-    'll-tree': '<ll-tree><ll-tree-item label="src"><ll-tree-item label="index.ts"></ll-tree-item></ll-tree-item></ll-tree>',
-    'll-tree-item': '<ll-tree><ll-tree-item label="src"><ll-tree-item label="index.ts"></ll-tree-item></ll-tree-item></ll-tree>',
-    'll-carousel': '<ll-carousel><ll-carousel-item>First slide</ll-carousel-item><ll-carousel-item>Second slide</ll-carousel-item></ll-carousel>',
-    'll-carousel-item': '<ll-carousel><ll-carousel-item>First slide</ll-carousel-item><ll-carousel-item>Second slide</ll-carousel-item></ll-carousel>',
-    'll-chart-bar': '<ll-chart-bar label="Weekly releases" data=\'[{"label":"Mon","value":3},{"label":"Tue","value":7}]\'></ll-chart-bar>',
-    'll-drawer': '<ll-drawer label="Filters"><p>Filter controls go here.</p></ll-drawer>',
+    'll-tree': '<ll-tree><ll-tree-item><span slot="label">src</span><ll-tree-item><span slot="label">index.ts</span></ll-tree-item></ll-tree-item></ll-tree>',
+    'll-tree-item': '<ll-tree><ll-tree-item><span slot="label">src</span><ll-tree-item><span slot="label">index.ts</span></ll-tree-item></ll-tree-item></ll-tree>',
+    'll-carousel': '<ll-carousel><ll-carousel-item><div style="padding:28px 60px;background:#f0fdfa"><h3>First slide</h3><p>Discovery found 26 pages.</p></div></ll-carousel-item><ll-carousel-item><div style="padding:28px 60px;background:#f8fafc"><h3>Second slide</h3><p>Capture finished in 7.69 seconds.</p></div></ll-carousel-item></ll-carousel>',
+    'll-carousel-item': '<ll-carousel><ll-carousel-item><div style="padding:28px 60px;background:#f0fdfa"><h3>First slide</h3><p>Discovery found 26 pages.</p></div></ll-carousel-item><ll-carousel-item><div style="padding:28px 60px;background:#f8fafc"><h3>Second slide</h3><p>Capture finished in 7.69 seconds.</p></div></ll-carousel-item></ll-carousel>',
+    'll-chart-bar': '<ll-chart-bar label="Weekly releases" data="[3,7,5,9]" labels="Mon,Tue,Wed,Thu"></ll-chart-bar>',
+    'll-drawer': '<ll-button onclick="this.nextElementSibling.open()">Open drawer</ll-button><ll-drawer label="Filters"><span slot="title">Filters</span><p>Filter controls go here.</p></ll-drawer>',
     'll-popover': '<ll-popover><span slot="trigger">Details</span><span slot="content">Popover body text.</span></ll-popover>',
-    'll-tooltip': '<ll-tooltip><span slot="trigger">Hover me</span><span slot="content">Saved to the baseline branch.</span></ll-tooltip>',
+    'll-tooltip': '<ll-tooltip><span>Hover me</span><span slot="content">Saved to the baseline branch.</span></ll-tooltip>',
     'll-hover-card': '<ll-hover-card><span slot="trigger">screencap</span><span slot="content">Playwright capture CLI by Logismiko Labs.</span></ll-hover-card>',
     'll-command-menu': '<ll-button onclick="this.nextElementSibling.open()">Open command menu</ll-button><ll-command-menu label="Command menu" placeholder="Search components"><ll-menu-item>Calendar</ll-menu-item><ll-menu-item>Data Table</ll-menu-item></ll-command-menu>',
-    'll-image-comparer': '<ll-image-comparer label="Before and after"><img slot="before" src="../favicon.svg" alt="Before"><img slot="after" src="../favicon.svg" alt="After"></ll-image-comparer>',
+    'll-image-comparer': '<div style="max-width:420px"><ll-image-comparer label="Before and after"><img slot="before" src="../favicon.svg" alt="Before"><img slot="after" src="../favicon.svg" alt="After"></ll-image-comparer></div>',
     'll-split-panel': '<ll-split-panel position="40"><div slot="first">Left pane</div><div slot="second">Right pane</div></ll-split-panel>',
-    'll-gallery': '<ll-gallery ratio="4/3"><img src="../favicon.svg" alt="Logismiko Labs mark"></ll-gallery>',
-    'll-lightbox': '<ll-lightbox><img src="../favicon.svg" alt="Logismiko Labs mark, enlarged"></ll-lightbox>',
-    'll-video-embed': '<ll-video-embed title="Release walkthrough" ratio="16/9"></ll-video-embed>',
+    'll-gallery': '<div style="max-width:360px"><ll-gallery><img slot="main" src="../favicon.svg" alt="Logismiko Labs mark"><img src="../favicon.svg" alt="Mark one"><img src="../favicon.svg" alt="Mark two"></ll-gallery></div>',
+    'll-lightbox': '<ll-lightbox><img src="../favicon.svg" alt="Logismiko Labs mark"><img slot="full" src="../favicon.svg" alt="Logismiko Labs mark, enlarged"></ll-lightbox>',
+    'll-video-embed': '<ll-video-embed src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="Release walkthrough"></ll-video-embed>',
     'll-audio-player': '<ll-audio-player title="Release notes audio"></ll-audio-player>',
     'll-aspect-ratio': '<ll-aspect-ratio ratio="16/9"><div style="background:#0b1220;color:#5eead4;display:grid;place-items:center;height:100%;border-radius:12px">16:9</div></ll-aspect-ratio>',
     'll-media-object': '<ll-media-object><ll-avatar slot="media" name="Ada Lovelace"></ll-avatar><p>Comment body with a media object rhythm.</p></ll-media-object>',
     'll-header': '<ll-header><span slot="brand">Logismiko Labs</span><nav><a href="#">Projects</a> <a href="#">Writing</a></nav></ll-header>',
-    'll-footer': '<ll-footer><span slot="brand">Logismiko Labs</span><p>Measured tools for shipping software.</p></ll-footer>',
+    'll-footer': '<ll-footer><p>Measured tools for shipping software.</p><span slot="bottom">Copyright Logismiko Labs</span></ll-footer>',
     'll-hero': '<ll-hero><span slot="eyebrow">Open source</span><span slot="title">Screenshots at CI speed</span><p>Discovery, capture, and budgets in one CLI.</p><span slot="actions"><ll-button variant="primary">Get started</ll-button></span></ll-hero>',
     'll-feature': '<ll-feature><span slot="icon"><ll-icon name="check"></ll-icon></span><span slot="title">Budgets in CI</span><p>Fail the build when size grows.</p></ll-feature>',
     'll-feature-grid': '<ll-feature-grid><ll-feature><span slot="title">Fast</span><p>26 pages in 7.69 seconds.</p></ll-feature><ll-feature><span slot="title">Measured</span><p>Numbers on every claim.</p></ll-feature></ll-feature-grid>',
-    'll-pricing-card': '<ll-pricing-card title="Studio" price="$2,400" period="/project"><p>Mobile and web builds with CI gates.</p><ll-button slot="button" variant="primary">Start</ll-button></ll-pricing-card>',
+    'll-pricing-card': '<ll-pricing-card price="$2,400" period="/project"><span slot="name">Studio</span><p>Mobile and web builds with CI gates.</p><ll-button slot="footer" variant="primary">Start</ll-button></ll-pricing-card>',
     'll-testimonial': '<ll-testimonial stars="5"><blockquote>Release checks stopped being manual.</blockquote><span slot="author">Release engineering lead</span></ll-testimonial>',
     'll-cta-band': '<ll-cta-band><span slot="title">Ship with gates green</span><span slot="actions"><ll-button variant="primary">Start a project</ll-button></span></ll-cta-band>',
     'll-logo-cloud': '<ll-logo-cloud><span>Playwright</span><span>TypeScript</span><span>Node</span></ll-logo-cloud>',
     'll-team-card': '<ll-team-card><ll-avatar slot="photo" name="Ada Lovelace"></ll-avatar><span slot="name">Ada Lovelace</span><span slot="role">Engineer</span></ll-team-card>',
     'll-blog-card': '<ll-blog-card><span slot="title">26 pages in 7.69 seconds</span><p>Benchmark method and results.</p></ll-blog-card>',
-    'll-product-card': '<ll-product-card><span slot="image"><ll-image src="../favicon.svg" alt="Product"></ll-image></span><span slot="title">screencap</span><p>Playwright capture CLI.</p></ll-product-card>',
+    'll-product-card': '<div style="max-width:340px"><ll-product-card><span slot="image"><ll-image src="../favicon.svg" alt="Product"></ll-image></span><span slot="title">screencap</span><p>Playwright capture CLI.</p></ll-product-card></div>',
     'll-newsletter-form': '<ll-newsletter-form></ll-newsletter-form>',
     'll-contact-strip': '<ll-contact-strip email="logismikolabs@gmail.com" phone="+91 00000 00000" location="India"></ll-contact-strip>',
     'll-page-header': '<ll-page-header><span slot="eyebrow">Docs</span><span slot="title">Components</span><p>Every element, live.</p></ll-page-header>',
-    'll-spotlight-card': '<ll-spotlight-card><span slot="title">Release v0.2.2</span><p>Shadcn-level coverage and docs.</p></ll-spotlight-card>',
+    'll-spotlight-card': '<ll-spotlight-card><span slot="title">Release v0.1.0</span><p>Shadcn-level coverage and docs.</p></ll-spotlight-card>',
     'll-visually-hidden': '<p>Visible text <ll-visually-hidden>plus hidden text for screen readers</ll-visually-hidden></p>',
     'll-aria-live': '<p>Announces politely to screen readers:</p><ll-aria-live>Export finished.</ll-aria-live>',
     'll-format-bytes': '<ll-format-bytes value="1536"></ll-format-bytes>',
     'll-format-date': '<ll-format-date value="2026-12-16"></ll-format-date>',
     'll-format-number': '<ll-format-number value="1234.5" style="currency" currency="USD" locale="en-US"></ll-format-number>',
     'll-relative-time': '<ll-relative-time value="2026-12-15T09:00:00"></ll-relative-time>',
-    'll-include': '<ll-include href="../llms.txt"></ll-include>',
+    'll-include': '<ll-include url="../robots.txt"></ll-include>',
     'll-theme-toggle': '<ll-theme-toggle></ll-theme-toggle>',
-    'll-copy-text': '<ll-copy-text text="npm install web-design-system"></ll-copy-text>',
+    'll-copy-text': '<ll-copy-text text="npm install web-design-system">Copy install command</ll-copy-text>',
     'll-current-year': '<p>Copyright <ll-current-year></ll-current-year> Logismiko Labs</p>',
     'll-external-link': '<ll-external-link href="https://github.com/logismikolabs/web-design-system">GitHub</ll-external-link>',
     'll-print-only': '<span>Screen text</span><ll-print-only><span>Print-only text</span></ll-print-only>',
@@ -326,7 +327,7 @@ function genericExample(c) {
     'll-resizable': '<ll-resizable><div slot="first" style="background:#f0fdfa;padding:16px;height:100%">Left pane</div><div slot="second" style="background:#f8fafc;padding:16px;height:100%">Right pane</div></ll-resizable>',
     'll-input-group': '<ll-input-group><span slot="start">https://</span><ll-input placeholder="example.com"></ll-input><span slot="end">.com</span></ll-input-group>',
     'll-item': '<ll-item><span slot="media"><ll-avatar name="Ada Lovelace"></ll-avatar></span><span slot="title">Ada Lovelace</span>Release engineering</ll-item>',
-    'll-label': '<ll-label for="demo-name">Release name</ll-label> <input id="demo-name">',
+    'll-label': '<ll-label for="demo-name">Release name</ll-label> <input id="demo-name" placeholder="v0.3.0" style="border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font:inherit">',
     'll-attachment': '<ll-attachment name="baseline.png" size="248 KB" removable></ll-attachment>',
     'll-bubble': '<ll-bubble sender="them">Capture finished in 7.69 seconds.</ll-bubble><ll-bubble sender="me">Ship it.</ll-bubble>',
     'll-marker': '<ll-marker label="Today"></ll-marker>',
@@ -334,7 +335,7 @@ function genericExample(c) {
     'll-message': '<ll-message sender="them"><ll-avatar slot="avatar" name="Ada Lovelace"></ll-avatar><span slot="author">Ada</span><span slot="time">09:41</span>Capture finished.</ll-message>',
     'll-message-scroller': '<ll-message-scroller autoscroll><ll-message sender="them">Discovery finished.</ll-message><ll-message sender="me">Capture started.</ll-message></ll-message-scroller>',
     'll-questionnaire': '<ll-questionnaire submit-label="Finish"><section data-step><ll-input label="Project name" required></ll-input></section><section data-step><ll-input label="Email" type="email"></ll-input></section></ll-questionnaire>',
-    'll-app-sidebar': '<div style="height:240px;display:flex"><ll-app-sidebar label="App"><span slot="header">Acme</span><a href="#" aria-current="page">Overview</a><a href="#">Releases</a></ll-app-sidebar></div>',
+    'll-app-sidebar': '<div class="sb-demo"><ll-app-sidebar label="App"><span slot="header">Acme</span><a href="#" aria-current="page">Overview</a><a href="#">Releases</a><a href="#">Settings</a><span slot="footer">logismikolabs@gmail.com</span></ll-app-sidebar></div>',
     'll-navigation-menu': '<ll-navigation-menu label="Primary"><ll-nav-menu-item label="Products" href="/"><a href="#">screencap</a><a href="#">screencheck</a></ll-nav-menu-item></ll-navigation-menu>',
     'll-nav-menu-item': '<ll-navigation-menu label="Primary"><ll-nav-menu-item label="Products" href="/"><a href="#">screencap</a><a href="#">screencheck</a></ll-nav-menu-item></ll-navigation-menu>',
     'll-menubar': '<ll-menubar><ll-menu label="File"><ll-menu-item>New capture</ll-menu-item><ll-menu-item>Export</ll-menu-item></ll-menu></ll-menubar>',
@@ -357,7 +358,7 @@ function navHtmlFor(currentTag) {
     for (const c of COMPONENTS) {
       if (c.category !== cat) continue;
       const active = c.tag === currentTag ? ' class="active" aria-current="page"' : '';
-      html += `<a href="./${esc(c.tag)}.html"${active}><span>${esc(c.name)}</span><span class="tag">${esc(c.tag)}</span></a>`;
+      html += `<a href="./${esc(c.tag)}.html"${active} title="${esc(c.name)} (${esc(c.tag)})"><span>${esc(c.name)}</span><span class="tag">${esc(c.tag)}</span></a>`;
     }
   }
   return html;
@@ -380,7 +381,7 @@ function pageFor(c, index) {
     ? `<a class="${cls}" href="./${esc(item.tag)}.html"><span class="pn-label">${label}</span><span class="pn-name">${esc(item.name)}</span><span class="pn-tag">${esc(item.tag)}</span></a>`
     : `<span class="spacer ${cls}"></span>`);
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -399,12 +400,15 @@ function pageFor(c, index) {
       <a class="brand" href="../">
         <img src="../favicon.svg" alt="" width="26" height="26" />
         <span>web-design-system</span>
-        <span class="brand-pill">v0.2.2</span>
+        <span class="brand-pill">v0.1.0</span>
       </a>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
       <nav class="nav-links" aria-label="Site">
         <a href="../#features">Features</a>
         <a href="../#showcase">Showcase</a>
         <a href="../#catalogue">Catalogue</a>
+        <a href="../#usage">Usage</a>
+        <a href="https://logismikolabs.github.io/">Logismiko Labs</a>
         <a href="https://github.com/logismikolabs/web-design-system">GitHub</a>
       </nav>
     </div>
@@ -433,7 +437,7 @@ function pageFor(c, index) {
           </div>
           <div class="demo-stage" data-panel="preview">${example}</div>
           <div class="code-panel" data-panel="code" hidden>
-            <button type="button" class="copy-btn-doc" data-copy="code-example">Copy</button>
+            <div class="code-bar"><button type="button" class="copy-btn-doc" data-copy="code-example">Copy</button></div>
             <pre><code id="code-example">${esc(example)}</code></pre>
           </div>
         </div>
@@ -441,7 +445,7 @@ function pageFor(c, index) {
         <h2 class="doc-h">Installation</h2>
         <p>Import the package once (every component registers), or import a family module from <code>dist/components/</code> in a bundler. Link <code>tokens.css</code> for brand tokens; components carry fallbacks without it.</p>
         <div class="install-panel code-panel">
-          <button type="button" class="copy-btn-doc" data-copy="code-install">Copy</button>
+          <div class="code-bar"><button type="button" class="copy-btn-doc" data-copy="code-install">Copy</button></div>
           <pre><code id="code-install">import 'web-design-system';</code></pre>
         </div>
 
@@ -473,8 +477,8 @@ function pageFor(c, index) {
   </div>
   <footer class="site-footer">
     <div class="container footer-row">
-      <div><strong>web-design-system</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a> · MIT License</div>
-      <div><a href="https://github.com/logismikolabs/web-design-system">GitHub</a> · <a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a></div>
+      <div><strong>web-design-system</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a>, <span class="nowrap">MIT License</span></div>
+      <div class="f-links"><a href="../llms.txt">llms.txt</a><a href="https://github.com/logismikolabs/web-design-system">GitHub</a><a href="https://github.com/logismikolabs/web-design-system/releases">Releases</a><a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a></div>
     </div>
   </footer>
   <noscript><style>[data-panel="code"]{display:block !important}</style></noscript>
@@ -482,7 +486,17 @@ function pageFor(c, index) {
     var side = document.querySelector('.docs-side');
     var activeLink = side ? side.querySelector('a.active') : null;
     if (side && activeLink) {
-      side.scrollTop = Math.max(0, activeLink.offsetTop - 120);
+      var links = side.querySelectorAll('a');
+      if (links.length > 1) {
+        var sideTop = side.getBoundingClientRect().top;
+        var activeTop = activeLink.getBoundingClientRect().top - sideTop + side.scrollTop;
+        side.scrollTop = Math.max(0, activeTop - 120);
+        var tops = [];
+        for (var i = 0; i < links.length; i++) tops.push(links[i].getBoundingClientRect().top - sideTop);
+        var above = null;
+        for (var j = 0; j < tops.length; j++) { if (tops[j] <= 0) above = tops[j]; else break; }
+        if (above !== null) side.scrollTop = Math.max(0, side.scrollTop + above);
+      }
     }
     document.querySelectorAll('.demo-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -494,6 +508,16 @@ function pageFor(c, index) {
           panel.hidden = panel.getAttribute('data-panel') !== show;
         });
       });
+    });
+    var tabBtns = document.querySelectorAll('.demo-tab');
+    document.querySelector('.demo-tabs')?.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var idx = Array.prototype.indexOf.call(tabBtns, document.activeElement);
+      if (idx < 0) return;
+      var next = tabBtns[(idx + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+      next.focus();
+      next.click();
+      e.preventDefault();
     });
     document.querySelectorAll('[data-copy]').forEach(function (btn) {
       btn.addEventListener('click', function () {

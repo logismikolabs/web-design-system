@@ -184,7 +184,7 @@ class Badge extends BaseElement {
     const tone = this.getAttribute('tone') ?? 'teal';
     this.render('<span class="badge"><slot></slot></span>', `
       :host{display:inline-flex}
-      .badge{display:inline-flex;align-items:center;gap:6px;font-family:${FONT.sans};font-size:var(--text-12,12px);font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;${badgeCss(tone)}}
+      .badge{display:inline-flex;align-items:center;gap:6px;min-height:28px;font-family:${FONT.sans};font-size:var(--text-12,12px);font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;${badgeCss(tone)}}
     `);
   }
 }
@@ -194,7 +194,7 @@ class Chip extends BaseElement {
     const removable = this.hasAttribute('removable');
     this.render(`<span class="chip"><slot></slot>${removable ? `<button type="button" class="remove" aria-label="Remove">${iconSvg('x', 12)}</button>` : ''}</span>`, `
       :host{display:inline-flex}
-      .chip{display:inline-flex;align-items:center;gap:6px;font-family:${FONT.sans};font-size:var(--text-13,13px);font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid ${COLOR.line};background:${COLOR.surface};color:${COLOR.ink}}
+      .chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;font-family:${FONT.sans};font-size:var(--text-13,13px);font-weight:600;padding:3px 12px;border-radius:999px;border:1px solid ${COLOR.line};background:${COLOR.surface};color:${COLOR.ink}}
       .remove{display:inline-flex;border:none;background:none;cursor:pointer;color:${COLOR.slate};padding:2px;border-radius:50%}
       .remove:hover{color:${COLOR.danger}}
       .remove:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
@@ -210,7 +210,7 @@ class Tag extends BaseElement {
   connectedCallback(): void {
     this.render('<span class="tag"><span class="dot" aria-hidden="true"></span><slot></slot></span>', `
       :host{display:inline-flex}
-      .tag{display:inline-flex;align-items:center;gap:7px;font-family:${FONT.sans};font-size:var(--text-13,13px);font-weight:600;color:${COLOR.tealDark}}
+      .tag{display:inline-flex;align-items:center;gap:7px;min-height:28px;font-family:${FONT.sans};font-size:var(--text-13,13px);font-weight:600;color:${COLOR.tealDark}}
       .dot{width:8px;height:8px;border-radius:50%;background:${COLOR.tealBright};flex-shrink:0}
     `);
   }

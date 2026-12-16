@@ -55,18 +55,18 @@ class Calendar extends BaseElement {
           <button type="button" class="navbtn" data-dir="1" aria-label="Next month">${iconSvg('chevron-right', 18)}</button>
         </div>
         <div class="week" aria-hidden="true">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span>${d}</span>`).join('')}</div>
-        <div class="days" role="grid">${cells.join('')}</div>
+        <div class="days" role="group" aria-label="Calendar days">${cells.join('')}</div>
       </div>`, `
-      :host{display:inline-block;font-family:${FONT.sans}}
-      .cal{width:min(320px,100%);background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:14px;padding:14px;color:${COLOR.ink}}
+      :host{display:block;min-width:0;width:min(348px,100%);font-family:${FONT.sans}}
+      .cal{width:100%;background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:14px;padding:14px;color:${COLOR.ink}}
       .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
       .title{font-weight:700;font-size:var(--text-14,14px)}
-      .navbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:none;border-radius:8px;background:none;color:${COLOR.slate};cursor:pointer}
+      .navbtn{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-target,44px);height:var(--touch-target,44px);border:none;border-radius:8px;background:none;color:${COLOR.slate};cursor:pointer}
       .navbtn:hover{background:${COLOR.mist};color:${COLOR.ink}}
       .navbtn:focus-visible,.day:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       .week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-      .week span{text-align:center;font-size:var(--text-12,12px);font-weight:700;color:${COLOR.slateLight};padding:4px 0}
-      .day{aspect-ratio:1;border:none;background:none;border-radius:8px;font:inherit;font-size:var(--text-13,13px);color:${COLOR.ink};cursor:pointer;display:flex;align-items:center;justify-content:center}
+      .week span{text-align:center;font-size:var(--text-12,12px);font-weight:700;color:${COLOR.slate};padding:4px 0}
+      .day{min-height:var(--touch-target,44px);border:none;background:none;border-radius:8px;font:inherit;font-size:var(--text-13,13px);color:${COLOR.ink};cursor:pointer;display:flex;align-items:center;justify-content:center}
       .day:hover:not([disabled]){background:${COLOR.mist}}
       .day[disabled]{opacity:.35;cursor:not-allowed}
       .day.today{box-shadow:inset 0 0 0 2px ${COLOR.tealBright}}
@@ -134,7 +134,7 @@ class DatePicker extends BaseElement {
       .field{display:grid;gap:6px}
       .label-text{font-weight:600;font-size:var(--text-14,14px)}
       .wrap{position:relative;display:inline-block}
-      .trigger{display:inline-flex;align-items:center;gap:10px;min-height:var(--touch-target,44px);padding:10px 14px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;cursor:pointer;min-width:200px}
+      .trigger{display:inline-flex;align-items:center;gap:10px;min-height:var(--touch-target,44px);padding:10px 14px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;line-height:1.2;cursor:pointer;min-width:200px}
       .trigger:hover{background:${COLOR.mist}}
       .trigger:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       .val{color:inherit}
@@ -212,7 +212,7 @@ class Collapsible extends BaseElement {
         <div class="content" ${open ? '' : 'hidden'}><slot></slot></div>
       </div>`, `
       :host{display:block;font-family:${FONT.sans}}
-      .trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--touch-target,44px);padding:10px 4px;background:none;border:none;font:inherit;font-weight:700;color:${COLOR.ink};cursor:pointer;text-align:left}
+      .trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--touch-target,44px);padding:10px 4px;background:none;border:none;font:inherit;font-weight:700;line-height:1.2;color:${COLOR.ink};cursor:pointer;text-align:left}
       .trigger:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:2px;border-radius:8px}
       .chev{display:inline-flex;transition:transform .2s ease;color:${COLOR.slate}}
       .trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
@@ -378,7 +378,7 @@ class DataTable extends BaseElement {
       <div class="dt">
         ${showFilter ? `<div class="toolbar"><input type="search" class="filter" placeholder="${escapeHtml(this.getAttribute('filter-placeholder') ?? 'Filter rows…')}" value="${escapeHtml(this.#filter)}" aria-label="Filter rows"></div>` : ''}
         <div class="wrap"><table>
-          <thead><tr>${this.#columns.map((c) => `<th scope="col" ${c.sortable ? `aria-sort="${this.#sortKey === c.key ? (this.#sortDir === 1 ? 'ascending' : 'descending') : 'none'}"` : ''}>${c.sortable ? `<button type="button" class="sort" data-key="${escapeHtml(c.key)}">${escapeHtml(c.label)}<span class="arrow" aria-hidden="true">${this.#sortKey === c.key ? (this.#sortDir === 1 ? '↑' : '↓') : ''}</span></button>` : escapeHtml(c.label)}</th>`).join('')}</tr></thead>
+          <thead><tr>${this.#columns.map((c) => `<th scope="col" ${c.sortable ? `aria-sort="${this.#sortKey === c.key ? (this.#sortDir === 1 ? 'ascending' : 'descending') : 'none'}"` : ''}>${c.sortable ? `<button type="button" class="sort" data-key="${escapeHtml(c.key)}">${escapeHtml(c.label)}<span class="arrow${this.#sortKey === c.key ? '' : ' idle'}" aria-hidden="true">${this.#sortKey === c.key ? (this.#sortDir === 1 ? '↑' : '↓') : '↕'}</span></button>` : escapeHtml(c.label)}</th>`).join('')}</tr></thead>
           <tbody>${pageRows.map((r) => `<tr>${this.#columns.map((c) => `<td>${escapeHtml(String(r[c.key] ?? ''))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${Math.max(1, this.#columns.length)}" class="empty">No rows match.</td></tr>`}</tbody>
         </table></div>
         <div class="pager">
@@ -391,7 +391,7 @@ class DataTable extends BaseElement {
       </div>`, `
       :host{display:block;font-family:${FONT.sans};color:${COLOR.ink}}
       .toolbar{margin-bottom:10px}
-      .filter{width:min(320px,100%);min-height:var(--touch-target,44px);padding:9px 12px;border:1px solid ${COLOR.line};border-radius:10px;font:inherit;background:${COLOR.surface};color:${COLOR.ink}}
+      .filter{width:min(320px,100%);min-height:var(--touch-target,44px);padding:9px 12px;border:1px solid ${COLOR.line};border-radius:10px;font:inherit;line-height:1.2;background:${COLOR.surface};color:${COLOR.ink}}
       .filter:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       .wrap{overflow-x:auto;border:1px solid ${COLOR.line};border-radius:12px;background:${COLOR.surface}}
       table{width:100%;border-collapse:collapse;font-size:var(--text-14,14px)}
@@ -399,16 +399,17 @@ class DataTable extends BaseElement {
       th{background:${COLOR.mist};font-size:var(--text-12,12px);text-transform:uppercase;letter-spacing:.04em;color:${COLOR.slate}}
       tbody tr:hover td{background:${COLOR.mist}}
       tr:last-child td{border-bottom:none}
-      .sort{display:inline-flex;align-items:center;gap:6px;background:none;border:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:2px 4px;border-radius:6px;text-transform:inherit;letter-spacing:inherit}
+      .sort{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch-target,44px);background:none;border:none;font:inherit;line-height:1.2;font-weight:700;color:inherit;cursor:pointer;padding:6px 8px;border-radius:6px;text-transform:inherit;letter-spacing:inherit}
       .sort:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       .arrow{color:${COLOR.tealDark};font-weight:700}
+      .arrow.idle{opacity:.4}
       .empty{text-align:center;color:${COLOR.slate};padding:28px 16px}
       .pager{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
       .info{color:${COLOR.slate};font-size:var(--text-13,13px)}
       .btns{display:inline-flex;gap:6px}
-      .pg{min-width:40px;min-height:40px;border-radius:10px;border:1px solid ${COLOR.line};background:${COLOR.surface};color:${COLOR.ink};display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+      .pg{min-width:var(--touch-target,44px);min-height:var(--touch-target,44px);border-radius:10px;border:1px solid ${COLOR.line};background:${COLOR.surface};color:${COLOR.ink};display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
       .pg:hover:not([disabled]){background:${COLOR.mist}}
-      .pg[disabled]{opacity:.45;cursor:not-allowed}
+      .pg[disabled]{opacity:.35;background:${COLOR.mist};cursor:not-allowed}
       .pg:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
     `);
     this.shadow.querySelectorAll('.sort').forEach((b) => b.addEventListener('click', () => {
@@ -448,9 +449,9 @@ class InputOtp extends BaseElement {
     this.render(`<div class="otp" role="group" aria-label="${escapeHtml(this.getAttribute('label') ?? 'One-time code')}">${boxes}</div>`, `
       :host{display:inline-block}
       .otp{display:inline-flex;gap:8px}
-      .box{width:48px;height:52px;text-align:center;font-size:1.15rem;font-weight:700;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font-family:${FONT.sans}}
+      .box{width:var(--touch-target,44px);height:var(--touch-target,44px);text-align:center;font-size:1.15rem;font-weight:700;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font-family:${FONT.sans}}
       .box:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px;border-color:${COLOR.tealDark}}
-      @media (max-width:480px){ .box{width:40px;height:48px} }
+      @media (max-width:480px){ .box{width:40px;height:40px} }
     `);
     const inputs = [...this.shadow.querySelectorAll<HTMLInputElement>('.box')];
     const emit = () => {
@@ -719,10 +720,10 @@ class AppSidebar extends BaseElement {
       .sb{display:flex;flex-direction:column;gap:6px;height:100%;background:${COLOR.deep};color:${COLOR.slatePale};padding:16px 12px;font-family:${FONT.sans};border-right:1px solid ${COLOR.borderDark}}
       .head{padding:2px 8px 12px}
       .head:empty{display:none}
-      .body{display:grid;gap:2px;flex:1}
+      .body{display:grid;gap:2px;flex:1;align-content:start}
       .foot{padding-top:12px;border-top:1px solid ${COLOR.borderDark}}
       .foot:empty{display:none}
-      ::slotted(a){display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 10px;border-radius:8px;color:${COLOR.slatePale};text-decoration:none;font-weight:600;font-size:var(--text-14,14px);white-space:nowrap;overflow:hidden}
+      ::slotted(a){display:flex;align-items:center;gap:10px;min-height:var(--touch-target,44px);padding:8px 10px;border-radius:8px;color:${COLOR.slatePale};text-decoration:none;font-weight:600;font-size:var(--text-14,14px);white-space:nowrap;overflow:hidden}
       ::slotted(a:hover){background:${COLOR.surfaceDark};color:#fff}
       ::slotted(a[aria-current="page"]){background:${COLOR.tealDark};color:#fff}
       ::slotted(a:focus-visible){outline:2px solid ${COLOR.tealBright};outline-offset:-2px}
@@ -855,15 +856,16 @@ class Chart extends BaseElement {
     try { data = JSON.parse(this.getAttribute('data') ?? '[]') as typeof data; } catch { data = []; }
     const W = 640; const H = 260; const PAD = 36;
     const max = Math.max(1, ...data.map((d) => d.value));
+    const niceMax = Math.max(4, Math.ceil(max / 4) * 4);
     const x = (i: number) => PAD + (i * (W - PAD * 2)) / Math.max(1, data.length);
-    const y = (v: number) => H - PAD - (v / max) * (H - PAD * 2);
+    const y = (v: number) => H - PAD - (v / niceMax) * (H - PAD * 2);
     const sy = (i: number) => `${x(i) + (W - PAD * 2) / Math.max(1, data.length) / 2},${y(data[i].value)}`;
     let marks = '';
     if (type === 'line' || type === 'area') {
       const points = data.map((_, i) => sy(i)).join(' ');
       const circles = data.map((d, i) => {
         const cx = x(i) + (W - PAD * 2) / Math.max(1, data.length) / 2;
-        return '<circle cx="' + cx + '" cy="' + y(d.value) + '" r="4" fill="' + COLOR.surface + '" stroke="' + COLOR.teal + '" stroke-width="2"><title>' + escapeHtml(d.label) + ': ' + d.value + '</title></circle>';
+        return '<circle cx="' + cx + '" cy="' + y(d.value) + '" r="4" fill="' + COLOR.surface + '" stroke="' + COLOR.teal + '" stroke-width="2"><title>' + escapeHtml(d.label) + ': ' + d.value + '</title></circle><text x="' + cx + '" y="' + (y(d.value) - 10) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + COLOR.ink + '">' + d.value + '</text>';
       }).join('');
       const lastCx = x(data.length - 1) + (W - PAD * 2) / Math.max(1, data.length) / 2;
       const areaPoly = type === 'area'
@@ -876,20 +878,30 @@ class Chart extends BaseElement {
       const bw = Math.min(56, ((W - PAD * 2) / Math.max(1, data.length)) * 0.6);
       marks = data.map((d, i) => {
         const cx = x(i) + (W - PAD * 2) / Math.max(1, data.length) / 2;
-        return `<rect x="${cx - bw / 2}" y="${y(d.value)}" width="${bw}" height="${H - PAD - y(d.value)}" rx="6" fill="${COLOR.teal}"><title>${escapeHtml(d.label)}: ${d.value}</title></rect>`;
+        return `<rect x="${cx - bw / 2}" y="${y(d.value)}" width="${bw}" height="${H - PAD - y(d.value)}" rx="6" fill="${COLOR.teal}"><title>${escapeHtml(d.label)}: ${d.value}</title></rect><text x="${cx}" y="${y(d.value) - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="${COLOR.ink}">${d.value}</text>`;
       }).join('');
     }
-    const labels = data.map((d, i) => `<text x="${x(i) + (W - PAD * 2) / Math.max(1, data.length) / 2}" y="${H - 12}" text-anchor="middle" font-size="12" fill="${COLOR.slateLight}">${escapeHtml(d.label)}</text>`).join('');
-    const grid = [0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PAD}" x2="${W - PAD}" y1="${H - PAD - f * (H - PAD * 2)}" y2="${H - PAD - f * (H - PAD * 2)}" stroke="${COLOR.line}" stroke-width="1"></line>`).join('');
+    const labels = data.map((d, i) => `<text x="${x(i) + (W - PAD * 2) / Math.max(1, data.length) / 2}" y="${H - 12}" text-anchor="middle" font-size="15" fill="${COLOR.slate}">${escapeHtml(d.label)}</text>`).join('');
+    const grid = [0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PAD}" x2="${W - PAD}" y1="${H - PAD - f * (H - PAD * 2)}" y2="${H - PAD - f * (H - PAD * 2)}" stroke="${COLOR.line}" stroke-width="1"></line><text x="${PAD - 6}" y="${H - PAD - f * (H - PAD * 2) + 4}" text-anchor="end" font-size="14" fill="${COLOR.slate}">${Math.round(niceMax * f)}</text>`).join('') + `<text x="${PAD - 6}" y="${H - PAD + 4}" text-anchor="end" font-size="14" fill="${COLOR.slate}">0</text>`;
+    const legend = data.length
+      ? `<div class="legend" aria-hidden="true">${data.map((d) => `<span>${escapeHtml(d.label)} <b>${d.value}</b></span>`).join('')}</div>`
+      : '';
     this.render(`
       <figure>
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Chart')}" style="width:100%;height:auto;display:block">
-          ${grid}${marks}${labels}
-        </svg>
+        <div class="plot" tabindex="0" role="group" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Chart')} plot, scrollable on narrow screens">
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Chart')}" style="width:100%;height:auto;display:block">
+            ${grid}${marks}${labels}
+          </svg>
+        </div>
+        ${legend}
         <figcaption><slot name="caption"></slot></figcaption>
       </figure>`, `
       :host{display:block;font-family:${FONT.sans}}
       figure{margin:0}
+      .plot{overflow-x:auto}
+      .plot svg{min-width:480px}
+      .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:12px;font-size:var(--text-13,13px);color:${COLOR.slate}}
+      .legend b{color:${COLOR.ink}}
       figcaption{margin-top:8px;color:${COLOR.slate};font-size:var(--text-13,13px);text-align:center}
       figcaption:empty{display:none}
     `);

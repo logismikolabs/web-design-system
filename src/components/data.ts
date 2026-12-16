@@ -76,16 +76,16 @@ class Avatar extends BaseElement {
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
     const tone = this.getAttribute('tone') ?? 'teal';
     const tones: Record<string, string> = {
-      teal: `background:${COLOR.teal};color:#fff`,
+      teal: `background:${COLOR.tealDark};color:#fff`,
       dark: `background:${COLOR.deep};color:${COLOR.tealBright}`,
       amber: `background:var(--color-amber,#fbbf24);color:${COLOR.deep}`,
       slate: `background:${COLOR.slate};color:#fff`,
     };
     this.render(`<span class="avatar avatar--${escapeHtml(tone)}" role="img" aria-label="${escapeHtml(name)}"><slot><span aria-hidden="true">${escapeHtml(initials)}</span></slot></span>`, `
       :host{display:inline-flex}
-      .avatar{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-family:${FONT.sans};font-weight:700;font-size:var(--text-13,13px);overflow:hidden;${tones[tone] ?? tones.teal}}
+      .avatar{display:inline-flex;align-items:center;justify-content:center;width:var(--touch-target,44px);height:var(--touch-target,44px);border-radius:50%;font-family:${FONT.sans};font-weight:700;font-size:var(--text-13,13px);overflow:hidden;${tones[tone] ?? tones.teal}}
       .avatar ::slotted(img){width:100%;height:100%;object-fit:cover}
-      :host([size="sm"]) .avatar{width:28px;height:28px;font-size:var(--text-12,12px)}
+      :host([size="sm"]) .avatar{width:32px;height:32px;font-size:var(--text-12,12px)}
       :host([size="lg"]) .avatar{width:56px;height:56px;font-size:var(--text-15,15px)}
     `);
   }

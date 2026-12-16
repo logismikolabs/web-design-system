@@ -48,7 +48,14 @@ export abstract class BaseElement extends HTMLElement {
   }
 
   protected render(html: string, css: string): void {
-    this.shadow.innerHTML = `<style>${css}</style>${html}`;
+    // Border-box everywhere inside the shadow root: without this reset,
+    // min-height tokens render at different total heights per element
+    // type (buttons are border-box by UA style, anchors are not), so the
+    // same 44px token measured 44px on a button and 66px on a link-button.
+    // Control line-height is pinned for the same reason: the page prose
+    // line-height (1.6) inherits into shadow controls and inflates
+    // single-line inputs past their min-height token.
+    this.shadow.innerHTML = `<style>*{box-sizing:border-box}button,input,select,textarea{line-height:1.2}${css}</style>${html}`;
   }
 
   protected query<T extends Element = Element>(selector: string): T | null {

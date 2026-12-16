@@ -141,7 +141,11 @@ class ThemeToggle extends BaseElement {
   connectedCallback(): void {
     const stored = (() => { try { return localStorage.getItem('ll-theme'); } catch { return null; } })();
     const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-    let theme = stored ?? (prefersDark ? 'dark' : 'light');
+    // An explicit preset on the root element (for example a docs page that
+    // pins light theme) wins over storage and OS preference on load, so the
+    // toggle never flips a deliberately themed page behind the author's back.
+    const preset = document.documentElement.dataset.theme;
+    let theme = (preset === 'light' || preset === 'dark' ? preset : null) ?? stored ?? (prefersDark ? 'dark' : 'light');
     const apply = (next: string) => {
       theme = next;
       document.documentElement.dataset.theme = next;

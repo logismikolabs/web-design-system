@@ -28,3 +28,9 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Install browser for visual audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Visual audit (browser layout)
+        run: npm run test:visual

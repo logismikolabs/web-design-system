@@ -218,6 +218,72 @@ describe('interactive behaviour', () => {
     el.remove();
   });
 
+  it('native select builds options from ll-option children', () => {
+    const el = render('ll-native-select', { label: 'Tier' }, `
+      <ll-option value="simple">Simple</ll-option>
+      <ll-option value="medium" selected>Medium</ll-option>`);
+    const select = el.shadowRoot!.querySelector('select')!;
+    expect(select.options.length).toBe(2);
+    expect(select.value).toBe('medium');
+    el.remove();
+  });
+
+  it('gallery builds thumb buttons and swaps the main image', () => {
+    const el = render('ll-gallery', {}, `
+      <img slot="main" src="main.png" alt="Main">
+      <img src="one.png" alt="One">
+      <img src="two.png" alt="Two">`);
+    const buttons = [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.thumbs button')];
+    expect(buttons.length).toBe(2);
+    buttons[1].click();
+    const main = el.querySelector('img[slot="main"]') as HTMLImageElement;
+    expect(main.getAttribute('src')).toContain('two.png');
+    el.remove();
+  });
+
+  it('shadow styles include the global border-box reset', () => {
+    const el = render('ll-button', {}, 'Save');
+    expect(el.shadowRoot!.querySelector('style')!.textContent).toContain('box-sizing:border-box');
+    el.remove();
+  });
+
+  it('button group passes segmented radius vars to slotted buttons', () => {
+    const el = render('ll-button-group', {}, '<ll-button>Day</ll-button><ll-button>Week</ll-button>');
+    const css = el.shadowRoot!.querySelector('style')!.textContent ?? '';
+    expect(css).toContain('--ll-btn-radius');
+    expect(css).toContain('--ll-btn-brw');
+    el.remove();
+  });
+
+  it('theme toggle respects a preset data-theme on load', () => {
+    try {
+      localStorage.setItem('ll-theme', 'dark');
+      document.documentElement.dataset.theme = 'light';
+      const el = render('ll-theme-toggle', {});
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(el.shadowRoot!.querySelector('button')!.getAttribute('aria-pressed')).toBe('false');
+      el.remove();
+      document.documentElement.dataset.theme = 'dark';
+      const el2 = render('ll-theme-toggle', {});
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      el2.remove();
+    } finally {
+      localStorage.removeItem('ll-theme');
+      delete document.documentElement.dataset.theme;
+    }
+  });
+
+  it('drawer open and close toggle the hidden state', () => {
+    const el = render('ll-drawer', { label: 'Filters' }, 'Body');
+    const panel = el.shadowRoot!.querySelector('.panel')!;
+    expect(panel.hasAttribute('hidden')).toBe(true);
+    (el as unknown as { open(): void }).open();
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    (el as unknown as { close(): void }).close();
+    expect(panel.hasAttribute('hidden')).toBe(true);
+    el.remove();
+  });
+
   it('combobox filters options and Enter commits the first match', () => {
     const el = render('ll-combobox', { label: 'Framework' }, `
       <ll-option value="react">React</ll-option>

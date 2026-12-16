@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,12 +23,6 @@
   <meta name="twitter:image" content="https://logismikolabs.github.io/web-design-system/assets/social-preview.jpg" />
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./assets/components/tokens.css" />
-  <style>
-    .demo-card { display: grid; gap: 14px; align-content: start; }
-    .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .cat-table td:first-child { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
-    .cat-group { font-weight: 700; color: var(--color-teal-dark, #0f766e); }
-  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,7 +31,7 @@
       <a class="brand" href="#">
         <img src="./favicon.svg" alt="" width="26" height="26" />
         <span>web-design-system</span>
-        <span class="brand-pill">v0.2.2</span>
+        <span class="brand-pill">v0.1.0</span>
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
       <nav class="nav-links">
@@ -64,16 +58,15 @@
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#showcase">Try the Demos</a>
-            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.2">Download v0.2.2</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.1.0">Download v0.1.0</a>
             <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system">View Source</a>
           </div>
           <div class="install-box">
-            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.2/web-design-system-0.2.2.tgz</code>
+            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code>
             <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
           </div>
         </div>
-        <div class="hero-card" style="padding:22px">
-          <ll-card>
+        <ll-card style="box-shadow:0 18px 40px rgba(15,23,42,.1)">
             <span slot="header">Live components, right in this page</span>
             <div class="demo-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
               <ll-button variant="primary">Primary</ll-button>
@@ -83,9 +76,7 @@
             </div>
             <ll-input label="Email" placeholder="you@example.com" style="margin-bottom:12px"></ll-input>
             <ll-switch checked>Release gates</ll-switch>
-            <span slot="footer"><ll-theme-toggle></ll-theme-toggle></span>
-          </ll-card>
-        </div>
+        </ll-card>
       </div>
     </section>
 
@@ -97,26 +88,32 @@
         </div>
         <div class="cards-grid">
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="shield" size="20"></ll-icon></div>
             <h3>Zero Dependencies</h3>
             <p>Vanilla Custom Elements on Node-era TypeScript tooling only. No Lit, no React, no runtime supply chain to vet.</p>
           </article>
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="layers" size="20"></ll-icon></div>
             <h3>Token-Themed</h3>
             <p>Brand colors, type, spacing, radius, and shadows come from CSS custom properties (deep navy, teal, amber accent). Override variables to rebrand.</p>
           </article>
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="list" size="20"></ll-icon></div>
             <h3>Form-Associated</h3>
             <p>Inputs participate in native forms via <code>ElementInternals</code>, with labels, help text, and validation messages built in.</p>
           </article>
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="eye" size="20"></ll-icon></div>
             <h3>Accessible by Default</h3>
             <p>Keyboard patterns for tabs, menus, dialogs, and sliders. Focus rings use teal on light and bright teal on dark, never the amber accent.</p>
           </article>
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="moon" size="20"></ll-icon></div>
             <h3>Dark Mode Ready</h3>
             <p><code>data-theme="dark"</code> token overrides plus a persisted toggle component. Every component adapts at once.</p>
           </article>
           <article class="card">
+            <div class="feat-icon" aria-hidden="true"><ll-icon name="box" size="20"></ll-icon></div>
             <h3>Framework-Free</h3>
             <p>Plain HTML tags with attributes, slots, and CustomEvents. Works in static sites, React, Vue, Angular, or a Web Component island.</p>
           </article>
@@ -132,13 +129,13 @@
         </div>
         <div class="show-grid">
           <article class="show-card">
-            <div class="show-head"><h3>Actions</h3><a href="./components/ll-button.html">ll-button</a></div>
+            <a class="show-head" href="./components/ll-button.html"><h3>Actions</h3><span class="show-tag">ll-button</span></a>
             <div class="show-stage">
               <div class="demo-row">
                 <ll-button variant="primary">Save</ll-button>
                 <ll-button variant="dark">Deploy</ll-button>
                 <ll-button variant="danger">Delete</ll-button>
-                <ll-icon-button icon="settings" label="Settings"></ll-icon-button>
+                <ll-icon-button icon="settings" variant="outline" label="Settings"></ll-icon-button>
               </div>
               <div class="demo-row">
                 <ll-toggle-button>Weekly</ll-toggle-button>
@@ -148,7 +145,7 @@
           </article>
 
           <article class="show-card">
-            <div class="show-head"><h3>Forms</h3><a href="./components/ll-input.html">ll-input</a></div>
+            <a class="show-head" href="./components/ll-input.html"><h3>Forms</h3><span class="show-tag">ll-input</span></a>
             <div class="show-stage">
               <ll-input label="Project name" placeholder="awesome-app"></ll-input>
               <ll-select label="Tier"><ll-option value="simple">Simple</ll-option><ll-option value="medium" selected>Medium</ll-option><ll-option value="custom">Custom</ll-option></ll-select>
@@ -158,7 +155,7 @@
           </article>
 
           <article class="show-card">
-            <div class="show-head"><h3>Feedback &amp; Data</h3><a href="./components/ll-alert.html">ll-alert</a></div>
+            <a class="show-head" href="./components/ll-alert.html"><h3>Feedback &amp; Data</h3><span class="show-tag">ll-alert</span></a>
             <div class="show-stage">
               <ll-progress-bar value="72" max="100" label="Release readiness"></ll-progress-bar>
               <div class="demo-row">
@@ -171,7 +168,7 @@
           </article>
 
           <article class="show-card">
-            <div class="show-head"><h3>Navigation</h3><a href="./components/ll-tabs.html">ll-tabs</a></div>
+            <a class="show-head" href="./components/ll-tabs.html"><h3>Navigation</h3><span class="show-tag">ll-tabs</span></a>
             <div class="show-stage">
               <ll-tabs>
                 <ll-tab slot="tab" selected>Overview</ll-tab>
@@ -188,7 +185,7 @@
           </article>
 
           <article class="show-card">
-            <div class="show-head"><h3>Data Display</h3><a href="./components/ll-stat.html">ll-stat</a></div>
+            <a class="show-head" href="./components/ll-stat.html"><h3>Data Display</h3><span class="show-tag">ll-stat</span></a>
             <div class="show-stage">
               <ll-stat><span slot="label">Cold start</span><span slot="value">2.5 s</span>reference device</ll-stat>
               <div class="demo-row">
@@ -201,7 +198,7 @@
           </article>
 
           <article class="show-card">
-            <div class="show-head"><h3>Calendar &amp; Date Picker</h3><a href="./components/ll-calendar.html">ll-calendar</a></div>
+            <a class="show-head" href="./components/ll-calendar.html"><h3>Calendar &amp; Date Picker</h3><span class="show-tag">ll-calendar</span></a>
             <div class="show-stage center">
               <ll-calendar value="2026-12-15"></ll-calendar>
               <ll-date-picker label="Release date" value="2026-12-15"></ll-date-picker>
@@ -209,7 +206,7 @@
           </article>
 
           <article class="show-card wide">
-            <div class="show-head"><h3>Data Table</h3><a href="./components/ll-data-table.html">ll-data-table</a></div>
+            <a class="show-head" href="./components/ll-data-table.html"><h3>Data Table</h3><span class="show-tag">ll-data-table</span></a>
             <div class="show-stage">
               <ll-data-table filter page-size="3" caption="Release checks"
                 columns='[{"key":"check","label":"Check","sortable":true},{"key":"status","label":"Status"}]'
@@ -218,20 +215,20 @@
           </article>
 
           <article class="show-card wide">
-            <div class="show-head"><h3>Overlay</h3><a href="./components/ll-dialog.html">ll-dialog</a></div>
+            <a class="show-head" href="./components/ll-dialog.html"><h3>Overlay</h3><span class="show-tag">ll-dialog</span></a>
             <div class="show-stage">
               <div class="demo-row">
                 <ll-button id="demo-dialog-btn" variant="primary">Open dialog</ll-button>
                 <ll-button id="demo-toast-btn">Show toast</ll-button>
                 <ll-tooltip placement="top"><ll-icon-button icon="info" label="About gates"></ll-icon-button><span slot="content">Gates block merge when budgets are missed.</span></ll-tooltip>
               </div>
-              <ll-dialog label="Confirm release">
-                <span slot="title">Ship this release?</span>
-                <p>Checks are green and the size report is attached.</p>
-                <span slot="footer"><ll-button variant="primary" id="demo-dialog-ok">Ship it</ll-button></span>
-              </ll-dialog>
-              <ll-toast-region id="demo-toasts"></ll-toast-region>
             </div>
+            <ll-dialog label="Confirm release">
+              <span slot="title">Ship this release?</span>
+              <p>Checks are green and the size report is attached.</p>
+              <span slot="footer"><ll-button variant="primary" id="demo-dialog-ok">Ship it</ll-button></span>
+            </ll-dialog>
+            <ll-toast-region id="demo-toasts"></ll-toast-region>
           </article>
         </div>
       </div>
@@ -244,7 +241,7 @@
           <p><span id="cat-count">180</span> elements, grouped by family. Every tag below is registered by importing the package.</p>
         </div>
         <div class="cat-search">
-          <input id="cat-search" type="search" aria-label="Search components" placeholder="Search 180 components by name, tag, or keyword..." autocomplete="off">
+          <input id="cat-search" type="search" aria-label="Search components" placeholder="Search components (Ctrl+K)..." autocomplete="off">
         </div>
         <div id="cat-groups"></div>
         <p class="cat-empty" id="cat-empty" hidden>No components match your search.</p>
@@ -258,7 +255,7 @@
           <h2>Quick Start</h2>
           <p>Install the tarball, import once, link the tokens, and write plain HTML.</p>
         </div>
-        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.2/web-design-system-0.2.2.tgz</code></pre>
+        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.1.0/web-design-system-0.1.0.tgz</code></pre>
         <pre><code>&lt;link rel="stylesheet" href="node_modules/web-design-system/tokens.css"&gt;
 &lt;script type="module"&gt;
   import 'web-design-system';
@@ -267,7 +264,7 @@
 &lt;ll-button variant="primary"&gt;Ship it&lt;/ll-button&gt;
 &lt;ll-input label="Email" type="email" required&gt;&lt;/ll-input&gt;
 &lt;ll-card&gt;
-  &lt;span slot="header"&gt;Release v0.2.2&lt;/span&gt;
+  &lt;span slot="header"&gt;Release v0.1.0&lt;/span&gt;
   &lt;p&gt;All gates green.&lt;/p&gt;
 &lt;/ll-card&gt;</code></pre>
         <p>
@@ -283,12 +280,12 @@
   <footer class="site-footer">
     <div class="container footer-row">
       <div>
-        <strong>web-design-system</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a> · MIT License
+        <strong>web-design-system</strong> by <a href="https://logismikolabs.github.io/">Logismiko Labs</a>, <span class="nowrap">MIT License</span>
       </div>
-      <div>
-        <a href="./llms.txt">llms.txt</a> ·
-        <a href="https://github.com/logismikolabs/web-design-system">GitHub</a> ·
-        <a href="https://github.com/logismikolabs/web-design-system/releases">Releases</a> ·
+      <div class="f-links">
+        <a href="./llms.txt">llms.txt</a>
+        <a href="https://github.com/logismikolabs/web-design-system">GitHub</a>
+        <a href="https://github.com/logismikolabs/web-design-system/releases">Releases</a>
         <a href="mailto:logismikolabs@gmail.com">logismikolabs@gmail.com</a>
       </div>
     </div>
@@ -343,6 +340,13 @@
         if (empty) empty.hidden = anyVisible || !q;
       });
     }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('cat-search')?.focus();
+      }
+    });
 
     document.getElementById('demo-dialog-btn')?.addEventListener('click', () => {
       document.querySelector('ll-dialog')?.show();

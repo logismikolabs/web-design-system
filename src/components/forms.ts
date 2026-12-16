@@ -2,14 +2,15 @@ import { BaseElement, COLOR, FONT, attachInternals, defineElement, escapeHtml, s
 import { iconSvg } from '../internal/icons.js';
 
 const fieldCss = `
+  *{box-sizing:border-box}
   .field{display:grid;gap:6px;font-family:${FONT.sans};color:${COLOR.ink}}
   .label-text{font-weight:600;font-size:var(--text-14,14px)}
   .help{font-size:var(--text-13,13px);color:${COLOR.slate}}
-  .help:empty{display:none}
+  .help:empty,.label-text:empty{display:none}
   .error{font-size:var(--text-13,13px);color:var(--color-danger-dark,#b91c1c);display:none}
   .error.show{display:block}
   input:not([type="checkbox"]):not([type="radio"]),select,textarea{
-    font:inherit;min-height:var(--touch-target,44px);padding:10px 12px;width:100%;
+    font:inherit;line-height:1.2;min-height:var(--touch-target,44px);padding:10px 12px;width:100%;
     border:1px solid ${COLOR.line};border-radius:var(--radius-10,10px);
     background:${COLOR.surface};color:${COLOR.ink};
   }
@@ -29,6 +30,7 @@ class TextInputBase extends HTMLElement {
   protected shadow: ShadowRoot;
   protected internals: ElementInternals | null;
   protected input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null = null;
+  protected optionsObserver: MutationObserver | null = null;
 
   constructor() {
     super();
@@ -44,7 +46,7 @@ class TextInputBase extends HTMLElement {
       return `<textarea id="c" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} rows="${escapeHtml(this.getAttribute('rows') ?? '4')}"></textarea>`;
     }
     if (this.controlTag() === 'select') {
-      return `<select id="c" name="${escapeHtml(this.getAttribute('name') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''}><slot></slot></select>`;
+      return `<select id="c" name="${escapeHtml(this.getAttribute('name') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''}></select>`;
     }
     return `<input id="c" type="${this.controlType()}" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" value="${escapeHtml(this.getAttribute('value') ?? '')}" ${this.extraAttributes()} ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} ${this.hasAttribute('readonly') ? 'readonly' : ''}>`;
   }
@@ -62,9 +64,38 @@ class TextInputBase extends HTMLElement {
         <span class="error" id="${errorId}" role="alert"></span>
       </label>`;
     this.input = this.shadow.querySelector('#c');
+    if (this.input instanceof HTMLSelectElement) {
+      this.buildSelectOptions();
+      this.optionsObserver = new MutationObserver(() => this.buildSelectOptions());
+      this.optionsObserver.observe(this, { childList: true });
+    }
     this.syncValue();
     this.input?.addEventListener('input', () => this.onInput());
     this.input?.addEventListener('blur', () => this.validate());
+  }
+
+  // Slotted <option> elements do not render inside a shadow-root <select>
+  // in Chrome, so mirror light-DOM option children (native <option> or
+  // ll-option elements) into real option elements on connect and whenever
+  // the option set changes.
+  protected buildSelectOptions(): void {
+    const select = this.input as HTMLSelectElement | null;
+    if (!select) return;
+    const wanted = this.getAttribute('value');
+    const kids = [...this.querySelectorAll('option, ll-option')];
+    select.replaceChildren(...kids.map((k) => {
+      const opt = document.createElement('option');
+      opt.value = k.getAttribute('value') ?? k.textContent?.trim() ?? '';
+      opt.textContent = k.getAttribute('label') ?? k.textContent?.trim() ?? '';
+      opt.disabled = k.hasAttribute('disabled');
+      opt.selected = k.hasAttribute('selected') || (wanted !== null && opt.value === wanted);
+      return opt;
+    }));
+    this.pushFormValue();
+  }
+
+  disconnectedCallback(): void {
+    this.optionsObserver?.disconnect();
   }
 
   protected syncValue(): void {
@@ -140,7 +171,7 @@ class Option extends BaseElement {
     const disabled = this.hasAttribute('disabled');
     this.render(`<div class="opt" role="option" id="${escapeHtml(this.id || '')}" aria-selected="${selected}" aria-disabled="${disabled}"><slot></slot></div>`, `
       :host{display:block}
-      .opt{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:8px;font-family:${FONT.sans};font-size:var(--text-14,14px);color:${COLOR.ink};cursor:pointer}
+      .opt{display:flex;align-items:center;gap:8px;min-height:var(--touch-target,44px);padding:8px 12px;border-radius:8px;font-family:${FONT.sans};font-size:var(--text-14,14px);color:${COLOR.ink};cursor:pointer}
       .opt:hover,.opt.active{background:${COLOR.mist}}
       .opt[aria-disabled="true"]{opacity:.45;pointer-events:none}
       .opt[aria-selected="true"]{font-weight:700;color:${COLOR.tealDark}}
@@ -189,7 +220,7 @@ class Select extends BaseElement {
       .help{font-size:var(--text-13,13px);color:${COLOR.slate}}
       .help:empty{display:none}
       .wrap{position:relative;display:block}
-      .trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:var(--touch-target,44px);padding:10px 14px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;cursor:pointer;text-align:left}
+      .trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:var(--touch-target,44px);padding:10px 14px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;line-height:1.2;cursor:pointer;text-align:left}
       .trigger:hover{background:${COLOR.mist}}
       .trigger:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       .trigger[disabled]{opacity:.55;pointer-events:none}
@@ -289,17 +320,15 @@ class Combobox extends BaseElement {
       .help{font-size:var(--text-13,13px);color:${COLOR.slate}}
       .help:empty{display:none}
       .wrap{position:relative;display:block}
-      input{width:100%;min-height:var(--touch-target,44px);padding:10px 12px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit}
+      input{width:100%;min-height:var(--touch-target,44px);padding:10px 12px;border:1px solid ${COLOR.line};border-radius:10px;background:${COLOR.surface};color:${COLOR.ink};font:inherit;line-height:1.2}
       input:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
       input[disabled]{opacity:.55}
       ${listboxCss}
     `);
     const input = this.query<HTMLInputElement>('input');
     const panel = this.query('.panel');
-    let open = false;
     const options = () => [...this.querySelectorAll('ll-option')] as unknown as Option[];
     const setOpen = (v: boolean) => {
-      open = v;
       panel?.toggleAttribute('hidden', !v);
       input?.setAttribute('aria-expanded', String(v));
     };
@@ -456,7 +485,7 @@ class Rating extends BaseElement {
     this.render(`<div class="rating" role="radiogroup" aria-label="${escapeHtml(label)}">${draw()}</div>`, `
       :host{display:inline-block}
       .rating{display:inline-flex;gap:2px}
-      .star{background:none;border:none;padding:4px;cursor:pointer;color:${COLOR.slateLight};display:inline-flex}
+      .star{background:none;border:none;padding:4px;min-width:36px;min-height:36px;align-items:center;justify-content:center;cursor:pointer;color:${COLOR.slateLight};display:inline-flex}
       .star.filled{color:var(--color-amber,#fbbf24)}
       .star.filled svg{fill:currentColor}
       .star:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px;border-radius:6px}
