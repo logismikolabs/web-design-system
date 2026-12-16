@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.2.1 - 2026-12-16
+
+- Documentation redesign: component pages now use a sticky grouped sidebar, breadcrumb, Preview/Code tabs with copy buttons, accessibility callout, guidance cards, and previous/next navigation. The homepage catalogue is grouped cards with live search instead of one long table.
+- Fixed `ll-select` initial display: an `ll-option` marked selected in markup now shows its label on connect (previously the placeholder stayed until interaction).
+
 ## 0.2.0 - 2026-12-16
 
 shadcn/ui parity pass: coverage and documentation quality.

@@ -4,12 +4,12 @@
 
 - Repository: https://github.com/logismikolabs/web-design-system
 - Documentation: https://logismikolabs.github.io/web-design-system/
-- Latest Release: https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.0
+- Latest Release: https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.1
 - Maintainer: Logismiko Labs (https://logismikolabs.github.io/)
 
 ## Install
 
-npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.0/web-design-system-0.2.0.tgz
+npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.1/web-design-system-0.2.1.tgz
 
 Link tokens.css, then import the package once:
 
@@ -20,4 +20,4 @@ Link tokens.css, then import the package once:
 
 <ll-button variant="primary">Ship it</ll-button>
 <ll-input label="Email" type="email" required></ll-input>
-<ll-card><span slot="header">Release v0.2.0</span><p>All gates green.</p></ll-card>
+<ll-card><span slot="header">Release v0.2.1</span><p>All gates green.</p></ll-card>

@@ -119,6 +119,21 @@ class NativeSelect extends TextInputBase {
   protected controlTag(): string { return 'select'; }
 }
 
+// Option value/label are read from attributes and text directly, not via
+// the Option class getters: inside a parsed page the select can connect
+// before its ll-option children have upgraded, so prototype getters may
+// not exist yet when the initial sync runs.
+function optionValueOf(el: Element): string {
+  return el.getAttribute('value') ?? el.textContent?.trim() ?? '';
+}
+function optionLabelOf(el: Element): string {
+  return el.getAttribute('label') ?? el.textContent?.trim() ?? '';
+}
+function setOptionSelected(el: Element, selected: boolean): void {
+  el.toggleAttribute('selected', selected);
+  el.shadowRoot?.querySelector('.opt')?.setAttribute('aria-selected', String(selected));
+}
+
 class Option extends BaseElement {
   connectedCallback(): void {
     const selected = this.hasAttribute('selected');
@@ -192,16 +207,20 @@ class Select extends BaseElement {
       const wanted = this.getAttribute('value');
       let found: Option | null = null;
       for (const o of options()) {
-        const match = wanted !== null && o.optionValue === wanted;
-        o.selected = match;
+        // With no value attribute on the select, an ll-option marked
+        // selected in markup wins; with one, the matching value wins.
+        const match = !found && (wanted !== null
+          ? optionValueOf(o) === wanted
+          : o.hasAttribute('selected'));
+        setOptionSelected(o, match);
         if (match) found = o;
       }
       const valEl = this.query('.val');
       if (valEl) {
-        valEl.textContent = found ? found.optionLabel : (this.getAttribute('placeholder') ?? 'Select…');
+        valEl.textContent = found ? optionLabelOf(found) : (this.getAttribute('placeholder') ?? 'Select…');
         valEl.classList.toggle('placeholder', !found);
       }
-      this.#value = found ? found.optionValue : null;
+      this.#value = found ? optionValueOf(found) : null;
       setFormValue(this.#internals, this.#value);
     };
     const setOpen = (v: boolean) => {
@@ -209,7 +228,7 @@ class Select extends BaseElement {
       panel?.toggleAttribute('hidden', !v);
       trigger?.setAttribute('aria-expanded', String(v));
       if (v) {
-        const sel = options().find((o) => o.selected) ?? options()[0];
+        const sel = options().find((o) => o.hasAttribute('selected')) ?? options()[0];
         sel?.shadowRoot?.querySelector('.opt')?.classList.add('active');
       }
     };
@@ -223,17 +242,18 @@ class Select extends BaseElement {
     this.addEventListener('click', (e) => {
       const opt = (e as MouseEvent).composedPath().find((n) => (n as Element)?.tagName === 'LL-OPTION') as unknown as Option | undefined;
       if (!opt) return;
-      for (const o of options()) o.selected = o === opt;
-      this.#value = opt.optionValue;
-      this.setAttribute('value', opt.optionValue);
-      setFormValue(this.#internals, opt.optionValue);
+      const chosen = optionValueOf(opt);
+      for (const o of options()) setOptionSelected(o, o === opt);
+      this.#value = chosen;
+      this.setAttribute('value', chosen);
+      setFormValue(this.#internals, chosen);
       const valEl = this.query('.val');
-      if (valEl) { valEl.textContent = opt.optionLabel; valEl.classList.remove('placeholder'); }
+      if (valEl) { valEl.textContent = optionLabelOf(opt); valEl.classList.remove('placeholder'); }
       setOpen(false);
       trigger?.focus();
       this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
       this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: opt.optionValue } }));
+      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: chosen } }));
     });
     const slot = this.shadow.querySelector('slot');
     slot?.addEventListener('slotchange', syncFromAttr);
@@ -286,7 +306,7 @@ class Combobox extends BaseElement {
     const filter = () => {
       const q = (input?.value ?? '').toLowerCase();
       for (const o of options()) {
-        const matches = !q || o.optionLabel.toLowerCase().includes(q);
+        const matches = !q || optionLabelOf(o).toLowerCase().includes(q);
         const host = o as unknown as HTMLElement;
         host.style.display = matches ? '' : 'none';
       }
@@ -303,10 +323,11 @@ class Combobox extends BaseElement {
       if (ke.key === 'Enter') {
         const first = options().find((o) => (o as unknown as HTMLElement).style.display !== 'none');
         if (first) {
-          input.value = first.optionLabel;
-          this.setAttribute('value', first.optionValue);
-          setFormValue(this.#internals, first.optionValue);
-          this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: first.optionValue } }));
+          const chosen = optionValueOf(first);
+          input.value = optionLabelOf(first);
+          this.setAttribute('value', chosen);
+          setFormValue(this.#internals, chosen);
+          this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: chosen } }));
           setOpen(false);
         }
       }
@@ -315,10 +336,11 @@ class Combobox extends BaseElement {
     this.addEventListener('click', (e) => {
       const opt = (e as MouseEvent).composedPath().find((n) => (n as Element)?.tagName === 'LL-OPTION') as unknown as Option | undefined;
       if (!opt || !input) return;
-      input.value = opt.optionLabel;
-      this.setAttribute('value', opt.optionValue);
-      setFormValue(this.#internals, opt.optionValue);
-      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: opt.optionValue } }));
+      const chosen = optionValueOf(opt);
+      input.value = optionLabelOf(opt);
+      this.setAttribute('value', chosen);
+      setFormValue(this.#internals, chosen);
+      this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value: chosen } }));
       setOpen(false);
     });
   }

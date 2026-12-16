@@ -208,6 +208,16 @@ describe('interactive behaviour', () => {
     el.remove();
   });
 
+  it('select shows the markup-selected option label on connect', () => {
+    const el = render('ll-select', { label: 'Tier', placeholder: 'Pick' }, `
+      <ll-option value="simple">Simple</ll-option>
+      <ll-option value="medium" selected>Medium</ll-option>`);
+    const val = el.shadowRoot!.querySelector('.val')!;
+    expect(val.textContent).toBe('Medium');
+    expect((el as unknown as { value: string | null }).value).toBe('medium');
+    el.remove();
+  });
+
   it('combobox filters options and Enter commits the first match', () => {
     const el = render('ll-combobox', { label: 'Framework' }, `
       <ll-option value="react">React</ll-option>

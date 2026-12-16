@@ -37,7 +37,7 @@
       <a class="brand" href="#">
         <img src="./favicon.svg" alt="" width="26" height="26" />
         <span>web-design-system</span>
-        <span class="brand-pill">v0.2.0</span>
+        <span class="brand-pill">v0.2.1</span>
       </a>
       <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu"><label for="nav-toggle" class="nav-toggle-btn">Menu</label>
       <nav class="nav-links">
@@ -56,7 +56,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">Logismiko Labs · Open Source</div>
-          <h1>150+ components. Zero dependencies. Your brand tokens.</h1>
+          <h1>180 components. Zero dependencies. Your brand tokens.</h1>
           <p class="lead">
             A design system of framework-free Custom Elements for websites and web apps:
             buttons, forms, overlays, navigation, data display, layout primitives, and page
@@ -64,11 +64,11 @@
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#showcase">Try the Demos</a>
-            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.0">Download v0.2.0</a>
+            <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system/releases/tag/v0.2.1">Download v0.2.1</a>
             <a class="btn btn-ghost" href="https://github.com/logismikolabs/web-design-system">View Source</a>
           </div>
           <div class="install-box">
-            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.0/web-design-system-0.2.0.tgz</code>
+            <code id="install-cmd">npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.1/web-design-system-0.2.1.tgz</code>
             <button class="copy-btn" type="button" onclick="copyInstall()">Copy</button>
           </div>
         </div>
@@ -226,12 +226,11 @@
           <h2>Component Catalogue</h2>
           <p><span id="cat-count">180</span> elements, grouped by family. Every tag below is registered by importing the package.</p>
         </div>
-        <div class="table-wrap">
-          <table class="cat-table">
-            <thead><tr><th>Tag</th><th>Component</th><th>Family</th><th>What it does</th></tr></thead>
-            <tbody id="cat-body"></tbody>
-          </table>
+        <div class="cat-search">
+          <input id="cat-search" type="search" aria-label="Search components" placeholder="Search 180 components by name, tag, or keyword..." autocomplete="off">
         </div>
+        <div id="cat-groups"></div>
+        <p class="cat-empty" id="cat-empty" hidden>No components match your search.</p>
         <noscript><p>Enable JavaScript to browse the full catalogue. The same list ships in the package as <code>COMPONENTS</code> from the entry point.</p></noscript>
       </div>
     </section>
@@ -242,7 +241,7 @@
           <h2>Quick Start</h2>
           <p>Install the tarball, import once, link the tokens, and write plain HTML.</p>
         </div>
-        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.0/web-design-system-0.2.0.tgz</code></pre>
+        <pre><code>npm install https://github.com/logismikolabs/web-design-system/releases/download/v0.2.1/web-design-system-0.2.1.tgz</code></pre>
         <pre><code>&lt;link rel="stylesheet" href="node_modules/web-design-system/tokens.css"&gt;
 &lt;script type="module"&gt;
   import 'web-design-system';
@@ -251,7 +250,7 @@
 &lt;ll-button variant="primary"&gt;Ship it&lt;/ll-button&gt;
 &lt;ll-input label="Email" type="email" required&gt;&lt;/ll-input&gt;
 &lt;ll-card&gt;
-  &lt;span slot="header"&gt;Release v0.2.0&lt;/span&gt;
+  &lt;span slot="header"&gt;Release v0.2.1&lt;/span&gt;
   &lt;p&gt;All gates green.&lt;/p&gt;
 &lt;/ll-card&gt;</code></pre>
         <p>
@@ -293,8 +292,8 @@
 
     const countEl = document.getElementById('cat-count');
     if (countEl) countEl.textContent = String(COMPONENTS.length);
-    const body = document.getElementById('cat-body');
-    if (body) {
+    const groupsEl = document.getElementById('cat-groups');
+    if (groupsEl) {
       const groups = new Map();
       for (const c of COMPONENTS) {
         if (!groups.has(c.category)) groups.set(c.category, []);
@@ -302,12 +301,30 @@
       }
       let html = '';
       for (const [category, items] of groups) {
-        html += `<tr><td colspan="4" class="cat-group">${category} (${items.length})</td></tr>`;
+        html += `<div class="cat-group" data-category><div class="cat-group-head"><h3>${category}</h3><span>${items.length}</span></div><div class="cat-grid">`;
         for (const c of items) {
-          html += `<tr><td><a href="./components/${c.tag}.html">${c.tag}</a></td><td>${c.name}</td><td>${c.category}</td><td>${c.description}</td></tr>`;
+          const hay = `${c.tag} ${c.name} ${c.category} ${c.description}`.toLowerCase().replace(/"/g, '&quot;');
+          html += `<a class="cat-card" data-hay="${hay}" href="./components/${c.tag}.html"><span class="nm">${c.name}</span><span class="tg">${c.tag}</span><span class="ds">${c.description}</span></a>`;
         }
+        html += '</div></div>';
       }
-      body.innerHTML = html;
+      groupsEl.innerHTML = html;
+      const search = document.getElementById('cat-search');
+      search?.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        let anyVisible = false;
+        groupsEl.querySelectorAll('.cat-card').forEach((card) => {
+          const show = !q || card.dataset.hay.includes(q);
+          card.style.display = show ? '' : 'none';
+          if (show) anyVisible = true;
+        });
+        groupsEl.querySelectorAll('[data-category]').forEach((group) => {
+          const any = [...group.querySelectorAll('.cat-card')].some((card) => card.style.display !== 'none');
+          group.style.display = any ? '' : 'none';
+        });
+        const empty = document.getElementById('cat-empty');
+        if (empty) empty.hidden = anyVisible || !q;
+      });
     }
 
     document.getElementById('demo-dialog-btn')?.addEventListener('click', () => {
