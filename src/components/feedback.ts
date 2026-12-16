@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, FONT, defineElement, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, FONT, defineElement, escapeHtml, safeClassName } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 type Tone = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
@@ -54,7 +54,7 @@ class Callout extends BaseElement {
 class Toast extends BaseElement {
   #timer: ReturnType<typeof setTimeout> | undefined;
   connectedCallback(): void {
-    const variant = (this.getAttribute('variant') ?? 'info') as Tone;
+    const variant = safeClassName(this.getAttribute('variant'), 'info');
     this.render(`
       <div class="toast toast--${variant}">
         <span class="icon">${iconSvg(TONE_ICONS[variant] ?? 'info', 18)}</span>
@@ -151,7 +151,7 @@ class Spinner extends BaseElement {
 class Skeleton extends BaseElement {
   connectedCallback(): void {
     const lines = Math.max(1, Number.parseInt(this.getAttribute('lines') ?? '1', 10) || 1);
-    const variant = this.getAttribute('variant') ?? 'block';
+    const variant = safeClassName(this.getAttribute('variant'), 'block');
     const rows = variant === 'text'
       ? Array.from({ length: lines }, (_, i) => `<div class="line" style="width:${i === lines - 1 && lines > 1 ? '62%' : '100%'}"></div>`).join('')
       : '<div class="block"></div>';

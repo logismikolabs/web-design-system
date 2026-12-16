@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, FONT, defineElement, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, FONT, defineElement, escapeHtml, safeCssValue } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 class Header extends BaseElement {
@@ -84,7 +84,7 @@ class Feature extends BaseElement {
 
 class FeatureGrid extends BaseElement {
   connectedCallback(): void {
-    const min = this.getAttribute('min') ?? '260px';
+    const min = safeCssValue(this.getAttribute('min'), '260px');
     this.render('<slot></slot>', `:host{display:grid;gap:var(--space-6,1.5rem);grid-template-columns:repeat(auto-fit,minmax(min(${min},100%),1fr))}`);
   }
 }

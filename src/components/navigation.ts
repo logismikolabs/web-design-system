@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, FONT, defineElement, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, FONT, defineElement, escapeHtml, safeClassName } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 class Nav extends BaseElement {
@@ -267,7 +267,7 @@ class Dropdown extends BaseElement {
 
 class Step extends BaseElement {
   connectedCallback(): void {
-    const state = this.getAttribute('state') ?? 'upcoming';
+    const state = safeClassName(this.getAttribute('state'), 'upcoming');
     const icon = state === 'complete' ? iconSvg('check', 14) : '<span class="dotnum"></span>';
     this.render(`
       <div class="step step--${state}">

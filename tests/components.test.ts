@@ -362,6 +362,34 @@ describe('interactive behaviour', () => {
     el.remove();
   });
 
+  it('neutralizes CSS injection from layout attributes', () => {
+    const el = render('ll-stack', { gap: '1rem; }</style><script>alert(1)</script>' });
+    const style = el.shadowRoot!.querySelector('style')!.textContent ?? '';
+    expect(el.shadowRoot!.querySelector('script')).toBeNull();
+    expect(style).toContain('gap:var(--space-4, 1rem)');
+    el.remove();
+  });
+
+  it('neutralizes class injection from component variant attributes', () => {
+    const el = render('ll-button', { variant: 'primary" onclick="alert(1)' }, 'Go');
+    const button = el.shadowRoot!.querySelector('button')!;
+    expect(button.getAttribute('class')).toBe('btn btn--secondary');
+    expect(button.getAttribute('onclick')).toBeNull();
+    el.remove();
+  });
+
+  it('coerces non-numeric chart values and escapes chart labels', () => {
+    const el = render('ll-chart', {
+      type: 'bar',
+      data: JSON.stringify([{ label: '<img src=x onerror=alert(1)>', value: '<script>x</script>' }]),
+    });
+    const html = el.shadowRoot!.innerHTML;
+    expect(html).not.toContain('<script>x</script>');
+    expect(html).not.toContain('<img src=x');
+    expect(html).toContain('0');
+    el.remove();
+  });
+
   it('context menu opens on contextmenu event', () => {
     const el = render('ll-context-menu', {}, '<span slot="trigger">Right-click me</span><ll-menu><ll-menu-item>Copy</ll-menu-item></ll-menu>');
     const target = el.shadowRoot!.querySelector('.target')!;

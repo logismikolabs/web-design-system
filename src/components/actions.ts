@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, defineElement, FONT, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, defineElement, FONT, escapeHtml, safeClassName } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 export const buttonCss = `
@@ -32,8 +32,8 @@ export const buttonCss = `
 `;
 
 function variantClass(el: HTMLElement): string {
-  const v = el.getAttribute('variant') ?? 'secondary';
-  const s = el.getAttribute('size') ?? 'md';
+  const v = safeClassName(el.getAttribute('variant'), 'secondary');
+  const s = safeClassName(el.getAttribute('size'), 'md');
   return `btn btn--${v}${s !== 'md' ? ` btn--${s}` : ''}`;
 }
 
@@ -58,7 +58,7 @@ class IconButton extends BaseElement {
   connectedCallback(): void {
     const name = this.getAttribute('icon') ?? 'info';
     const label = this.getAttribute('label') ?? name;
-    const variant = this.getAttribute('variant') ?? 'ghost';
+    const variant = safeClassName(this.getAttribute('variant'), 'ghost');
     this.render(
       `<button class="icon-btn icon-btn--${variant}" type="button" aria-label="${escapeHtml(label)}" ${this.hasAttribute('disabled') ? 'disabled' : ''}>${iconSvg(name)}</button>`,
       `:host{display:inline-flex}
@@ -90,7 +90,7 @@ class ButtonGroup extends BaseElement {
 class LinkButton extends BaseElement {
   connectedCallback(): void {
     const href = this.getAttribute('href') ?? '#';
-    const variant = this.getAttribute('variant') ?? 'ghost';
+    const variant = safeClassName(this.getAttribute('variant'), 'ghost');
     this.render(`<a class="btn btn--${variant}" href="${escapeHtml(href)}"><slot></slot></a>`, `:host{display:inline-flex} ${buttonCss}`);
   }
 }

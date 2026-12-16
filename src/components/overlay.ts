@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, FONT, defineElement, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, FONT, defineElement, escapeHtml, safeCssValue } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 class Dialog extends BaseElement {
@@ -311,7 +311,7 @@ class Gallery extends BaseElement {
           mainImg.src = src;
           mainImg.alt = alt;
         } else if (mainSlot) {
-          mainSlot.innerHTML = `<img src="${src.replaceAll('"', '&quot;')}" alt="${alt.replaceAll('"', '&quot;')}" style="width:100%;height:auto;display:block">`;
+          mainSlot.innerHTML = `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" style="width:100%;height:auto;display:block">`;
         }
         this.shadow.querySelectorAll('.thumbs button').forEach((b) => b.removeAttribute('aria-current'));
         btn.setAttribute('aria-current', 'true');
@@ -383,7 +383,7 @@ class AudioPlayer extends BaseElement {
 
 class AspectRatio extends BaseElement {
   connectedCallback(): void {
-    const ratio = this.getAttribute('ratio') ?? '16 / 9';
+    const ratio = safeCssValue(this.getAttribute('ratio'), '16 / 9');
     this.render('<slot></slot>', `
       :host{display:block;aspect-ratio:${ratio};overflow:hidden}
       ::slotted(*) { width:100%; height:100%; object-fit:cover; display:block; }

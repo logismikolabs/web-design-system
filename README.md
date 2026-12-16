@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="./assets/social-preview.jpg" alt="web-design-system by Logismiko Labs: 150+ zero-dependency web components on brand tokens" width="100%" />
+  <img src="./assets/social-preview.jpg" alt="web-design-system by Logismiko Labs: 180 zero-dependency web components on brand tokens" width="100%" />
 </p>
 
 # web-design-system
 
-> 150+ ready-to-use web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections. Zero dependencies, framework-free Custom Elements.
+> 180 ready-to-use web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections. Zero dependencies, framework-free Custom Elements.
 
 <p align="center">
   <img src="https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript 7.0" />
@@ -24,13 +24,13 @@
 
 `web-design-system` is the Logismiko Labs design system as code: 180 Custom Elements (plus the token layer they share) for websites and web applications, styled with the brand palette used across Logismiko Labs sites and docs (deep navy `#0b1220`, teal `#0d9488`, bright teal `#2dd4bf`, amber accent `#fbbf24`). No framework, no runtime dependencies, no build step required on the consumer side. One import registers every element.
 
-Research note: mainstream systems ship 37-82 components (GOV.UK 37, Material 37, Carbon 42, USWDS 48, Shoelace/Web Awesome about 58, Primer 62). This library reaches 150+ by also shipping the layout primitives, form variants, page sections, and formatting utilities a product team needs daily, each one a real, styled, usable element rather than a wrapper stub.
+Research note: mainstream systems ship 37-82 components (GOV.UK 37, Material 37, Carbon 42, USWDS 48, Shoelace/Web Awesome about 58, Primer 62). This library reaches 180 by also shipping the layout primitives, form variants, page sections, and formatting utilities a product team needs daily, each one a real, styled, usable element rather than a wrapper stub.
 
 ---
 
 ## Features
 
-- **152 components, zero dependencies**: plain TypeScript Custom Elements on platform APIs only. No Lit, no framework runtime, nothing to audit in your dependency tree.
+- **180 components, zero dependencies**: plain TypeScript Custom Elements on platform APIs only. No Lit, no framework runtime, nothing to audit in your dependency tree.
 - **Token-themed**: colors, type, spacing, radius, and shadows are CSS custom properties with brand fallbacks built in. Override variables to rebrand; flip `data-theme="dark"` (or honor `prefers-color-scheme`) for dark mode.
 - **Form-associated**: inputs, selects, checkboxes, radios, switches, and sliders participate in native forms via `ElementInternals`, with labels, help text, and validation messages.
 - **Accessible patterns**: keyboard support for tabs, menus, dialogs, sliders, and ratings; visible focus rings (deep teal on light, bright teal on dark); 44px touch targets on interactive controls.

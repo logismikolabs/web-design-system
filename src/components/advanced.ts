@@ -853,7 +853,21 @@ class Chart extends BaseElement {
   connectedCallback(): void {
     const type = this.getAttribute('type') ?? 'bar';
     let data: { label: string; value: number }[] = [];
-    try { data = JSON.parse(this.getAttribute('data') ?? '[]') as typeof data; } catch { data = []; }
+    try {
+      const raw = JSON.parse(this.getAttribute('data') ?? '[]') as unknown;
+      if (Array.isArray(raw)) {
+        data = raw.map((entry) => {
+          const record = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+          const numeric = Number(record.value ?? 0);
+          return {
+            label: String(record.label ?? ''),
+            value: Number.isFinite(numeric) ? numeric : 0,
+          };
+        });
+      }
+    } catch {
+      data = [];
+    }
     const W = 640; const H = 260; const PAD = 36;
     const max = Math.max(1, ...data.map((d) => d.value));
     const niceMax = Math.max(4, Math.ceil(max / 4) * 4);

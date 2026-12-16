@@ -55,7 +55,8 @@ export abstract class BaseElement extends HTMLElement {
     // Control line-height is pinned for the same reason: the page prose
     // line-height (1.6) inherits into shadow controls and inflates
     // single-line inputs past their min-height token.
-    this.shadow.innerHTML = `<style>*{box-sizing:border-box}button,input,select,textarea{line-height:1.2}${css}</style>${html}`;
+    const safeCss = css.replace(/<\/style/gi, '<\\/style');
+    this.shadow.innerHTML = `<style>*{box-sizing:border-box}button,input,select,textarea{line-height:1.2}${safeCss}</style>${html}`;
   }
 
   protected query<T extends Element = Element>(selector: string): T | null {
@@ -78,6 +79,21 @@ export function setFormValue(internals: ElementInternals | null, value: string |
   } catch {
     // Form participation is progressive enhancement; ignore failures.
   }
+}
+
+/** Validate a CSS value from an attribute; falls back when unsafe characters appear. */
+export function safeCssValue(value: string | null, fallback: string): string {
+  if (value === null) return fallback;
+  const trimmed = value.trim();
+  if (!trimmed || !/^[a-zA-Z0-9.,%#() _/-]{1,80}$/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+/** Validate a single CSS class token from an attribute; falls back when invalid. */
+export function safeClassName(value: string | null, fallback: string): string {
+  if (value === null) return fallback;
+  const trimmed = value.trim();
+  return /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(trimmed) ? trimmed : fallback;
 }
 
 export function escapeHtml(text: string): string {

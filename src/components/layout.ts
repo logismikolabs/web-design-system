@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, defineElement, FONT } from '../internal/base.js';
+import { BaseElement, COLOR, defineElement, FONT, safeCssValue } from '../internal/base.js';
 
 const containerCss = `
   .wrap { max-width: var(--layout-max, 1180px); margin-inline: auto; padding-inline: var(--space-5, 1.25rem); width: 100%; }
@@ -13,7 +13,7 @@ class Container extends BaseElement {
 
 class Stack extends BaseElement {
   connectedCallback(): void {
-    const gap = this.getAttribute('gap') ?? 'var(--space-4, 1rem)';
+    const gap = safeCssValue(this.getAttribute('gap'), 'var(--space-4, 1rem)');
     this.render('<slot></slot>', `
       :host{display:flex;flex-direction:column;gap:${gap}}
       ::slotted(*) { margin: 0; }
@@ -23,22 +23,22 @@ class Stack extends BaseElement {
 
 class Cluster extends BaseElement {
   connectedCallback(): void {
-    const gap = this.getAttribute('gap') ?? 'var(--space-3, 0.75rem)';
+    const gap = safeCssValue(this.getAttribute('gap'), 'var(--space-3, 0.75rem)');
     this.render('<slot></slot>', `:host{display:flex;flex-wrap:wrap;gap:${gap};align-items:center}`);
   }
 }
 
 class Grid extends BaseElement {
   connectedCallback(): void {
-    const min = this.getAttribute('min') ?? '240px';
-    const gap = this.getAttribute('gap') ?? 'var(--space-5, 1.25rem)';
+    const min = safeCssValue(this.getAttribute('min'), '240px');
+    const gap = safeCssValue(this.getAttribute('gap'), 'var(--space-5, 1.25rem)');
     this.render('<slot></slot>', `:host{display:grid;gap:${gap};grid-template-columns:repeat(auto-fit,minmax(min(${min},100%),1fr))}`);
   }
 }
 
 class Sidebar extends BaseElement {
   connectedCallback(): void {
-    const width = this.getAttribute('width') ?? '280px';
+    const width = safeCssValue(this.getAttribute('width'), '280px');
     this.render(
       '<div class="side"><slot name="side"></slot></div><div class="main"><slot></slot></div>',
       `:host{display:flex;flex-wrap:wrap;gap:var(--space-6,1.5rem)}
@@ -67,7 +67,7 @@ class Center extends BaseElement {
 
 class Frame extends BaseElement {
   connectedCallback(): void {
-    const ratio = this.getAttribute('ratio') ?? '16 / 9';
+    const ratio = safeCssValue(this.getAttribute('ratio'), '16 / 9');
     this.render('<slot></slot>', `
       :host{display:block;aspect-ratio:${ratio};overflow:hidden}
       ::slotted(*) { width:100%; height:100%; object-fit:cover; display:block; }
@@ -80,7 +80,7 @@ const SPACER_SIZES: Record<string, string> = {
 };
 class Spacer extends BaseElement {
   connectedCallback(): void {
-    const size = SPACER_SIZES[this.getAttribute('size') ?? 'md'] ?? this.getAttribute('size') ?? '1rem';
+    const size = SPACER_SIZES[this.getAttribute('size') ?? 'md'] ?? safeCssValue(this.getAttribute('size'), '1rem');
     this.render('', `:host{display:block;height:${size}}`);
   }
 }
@@ -110,7 +110,7 @@ class Section extends BaseElement {
 
 class Columns extends BaseElement {
   connectedCallback(): void {
-    const count = this.getAttribute('count') ?? '2';
+    const count = safeCssValue(this.getAttribute('count'), '2');
     this.render('<slot></slot>', `
       :host{display:grid;gap:var(--space-6,1.5rem);grid-template-columns:1fr}
       @media (min-width: 760px){ :host{grid-template-columns:repeat(${count},minmax(0,1fr))} }
@@ -120,7 +120,7 @@ class Columns extends BaseElement {
 
 class Masonry extends BaseElement {
   connectedCallback(): void {
-    const cols = this.getAttribute('cols') ?? '3';
+    const cols = safeCssValue(this.getAttribute('cols'), '3');
     this.render('<slot></slot>', `
       :host{display:block;columns:${cols};column-gap:var(--space-5,1.25rem)}
       ::slotted(*) { break-inside: avoid; margin-bottom: var(--space-5, 1.25rem); }

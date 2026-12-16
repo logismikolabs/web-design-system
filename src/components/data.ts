@@ -1,4 +1,4 @@
-import { BaseElement, COLOR, FONT, defineElement, escapeHtml } from '../internal/base.js';
+import { BaseElement, COLOR, FONT, defineElement, escapeHtml, safeCssValue } from '../internal/base.js';
 import { iconSvg } from '../internal/icons.js';
 
 class Card extends BaseElement {
@@ -177,7 +177,8 @@ class Image extends BaseElement {
     const src = this.getAttribute('src') ?? '';
     const alt = this.getAttribute('alt') ?? '';
     const ratio = this.getAttribute('ratio');
-    this.render(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="${escapeHtml(this.getAttribute('loading') ?? 'lazy')}" ${this.hasAttribute('width') ? `width="${escapeHtml(this.getAttribute('width') ?? '')}"` : ''} ${ratio ? `style="aspect-ratio:${escapeHtml(ratio)}"` : ''}>`, `
+    const safeRatio = ratio ? safeCssValue(ratio, 'auto') : '';
+    this.render(`<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="${escapeHtml(this.getAttribute('loading') ?? 'lazy')}" ${this.hasAttribute('width') ? `width="${escapeHtml(this.getAttribute('width') ?? '')}"` : ''} ${ratio ? `style="aspect-ratio:${safeRatio}"` : ''}>`, `
       :host{display:block}
       img{width:100%;height:auto;display:block;border-radius:var(--radius,14px)}
     `);
