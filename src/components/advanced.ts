@@ -20,15 +20,18 @@ class Calendar extends BaseElement {
   static formAssociated = true;
   #internals: ElementInternals | null;
   #cursor: Date;
-  #selected: string | null;
+  #selected: string | null = null;
   constructor() {
     super();
     this.#internals = attachInternals(this);
+    this.#cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  }
+  connectedCallback(): void {
     this.#selected = this.getAttribute('value');
     const base = parseISO(this.#selected ?? '') ?? new Date();
     this.#cursor = new Date(base.getFullYear(), base.getMonth(), 1);
+    this.renderGrid();
   }
-  connectedCallback(): void { this.renderGrid(); }
   protected renderGrid(): void {
     const y = this.#cursor.getFullYear();
     const mo = this.#cursor.getMonth();
@@ -142,7 +145,7 @@ class DatePicker extends BaseElement {
     `);
     const trigger = this.query<HTMLButtonElement>('.trigger');
     const panel = this.query('.panel') as HTMLElement | null;
-    const cal = this.query('ll-calendar') as unknown as { select?: (v: string) => void } | null;
+    const calendar = this.shadow.querySelector('ll-calendar') as unknown as { select?: (v: string) => void } | null;
     let open = false;
     const setOpen = (v: boolean) => {
       open = v;
@@ -150,7 +153,7 @@ class DatePicker extends BaseElement {
       trigger?.setAttribute('aria-expanded', String(v));
     };
     trigger?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
-    document.addEventListener('click', () => setOpen(false));
+    this.listenDocument('click', () => setOpen(false));
     this.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') setOpen(false); });
     this.shadow.querySelector('ll-calendar')?.addEventListener('ll-change', (e) => {
       const value = (e as CustomEvent).detail?.value as string;
@@ -161,7 +164,7 @@ class DatePicker extends BaseElement {
       setOpen(false);
       this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value } }));
     });
-    void cal;
+    void calendar;
   }
 }
 
@@ -171,7 +174,7 @@ class AlertDialog extends BaseElement {
     const label = this.getAttribute('label') ?? 'Confirm';
     this.render(`
       <dialog role="alertdialog" aria-label="${escapeHtml(label)}">
-        <div class="head"><span class="title"><slot name="title"></slot></span></div>
+        <div class="head"><span class="title" id="ad-title"><slot name="title"></slot></span></div>
         <div class="body"><slot></slot></div>
         <div class="foot"><slot name="footer"></slot></div>
       </dialog>`, `
@@ -184,6 +187,19 @@ class AlertDialog extends BaseElement {
       .foot:empty{display:none}
     `);
     const dialog = this.query('dialog') as HTMLDialogElement | null;
+    const titleSlot = this.query<HTMLSlotElement>('slot[name="title"]');
+    const syncName = (): void => {
+      const hasTitle = (titleSlot?.assignedNodes({ flatten: true }) ?? []).some((n) => n.textContent?.trim());
+      if (hasTitle) {
+        dialog?.setAttribute('aria-labelledby', 'ad-title');
+        dialog?.removeAttribute('aria-label');
+      } else {
+        dialog?.removeAttribute('aria-labelledby');
+        dialog?.setAttribute('aria-label', label);
+      }
+    };
+    titleSlot?.addEventListener('slotchange', syncName);
+    syncName();
     dialog?.addEventListener('cancel', (e) => { if (!this.hasAttribute('dismissible')) e.preventDefault(); });
     dialog?.addEventListener('click', (e) => { if (e.target === dialog && this.hasAttribute('dismissible')) this.close(); });
   }
@@ -197,8 +213,10 @@ class AlertDialog extends BaseElement {
     const dialog = this.query('dialog') as HTMLDialogElement | null;
     if (!dialog) return;
     if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-    this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    else {
+      dialog.removeAttribute('open');
+      this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    }
   }
 }
 
@@ -322,8 +340,10 @@ class Resizable extends BaseElement {
       handle.setAttribute('aria-valuenow', String(Math.round(clamped)));
     };
     handle?.addEventListener('pointerdown', (e) => { dragging = true; (e as PointerEvent).preventDefault(); });
-    document.addEventListener('pointermove', (e) => { if (dragging) move((e as PointerEvent).clientX); });
-    document.addEventListener('pointerup', () => { dragging = false; });
+    const onMove = (e: PointerEvent) => { if (dragging) move(e.clientX); };
+    const onUp = () => { dragging = false; };
+    this.listenDocument('pointermove', onMove as EventListener);
+    this.listenDocument('pointerup', onUp);
     handle?.addEventListener('keydown', (e) => {
       const ke = e as KeyboardEvent;
       const current = Number.parseInt(handle.getAttribute('aria-valuenow') ?? '50', 10);
@@ -378,6 +398,7 @@ class DataTable extends BaseElement {
       <div class="dt">
         ${showFilter ? `<div class="toolbar"><input type="search" class="filter" placeholder="${escapeHtml(this.getAttribute('filter-placeholder') ?? 'Filter rows…')}" value="${escapeHtml(this.#filter)}" aria-label="Filter rows"></div>` : ''}
         <div class="wrap"><table>
+          ${this.getAttribute('caption') ? `<caption>${escapeHtml(this.getAttribute('caption') ?? '')}</caption>` : ''}
           <thead><tr>${this.#columns.map((c) => `<th scope="col" ${c.sortable ? `aria-sort="${this.#sortKey === c.key ? (this.#sortDir === 1 ? 'ascending' : 'descending') : 'none'}"` : ''}>${c.sortable ? `<button type="button" class="sort" data-key="${escapeHtml(c.key)}">${escapeHtml(c.label)}<span class="arrow${this.#sortKey === c.key ? '' : ' idle'}" aria-hidden="true">${this.#sortKey === c.key ? (this.#sortDir === 1 ? '↑' : '↓') : '↕'}</span></button>` : escapeHtml(c.label)}</th>`).join('')}</tr></thead>
           <tbody>${pageRows.map((r) => `<tr>${this.#columns.map((c) => `<td>${escapeHtml(String(r[c.key] ?? ''))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${Math.max(1, this.#columns.length)}" class="empty">No rows match.</td></tr>`}</tbody>
         </table></div>
@@ -396,6 +417,7 @@ class DataTable extends BaseElement {
       .wrap{overflow-x:auto;border:1px solid ${COLOR.line};border-radius:12px;background:${COLOR.surface}}
       table{width:100%;border-collapse:collapse;font-size:var(--text-14,14px)}
       th,td{text-align:left;padding:12px 16px;border-bottom:1px solid ${COLOR.line};white-space:nowrap}
+      caption{caption-side:top;text-align:left;padding:12px 16px 0;color:${COLOR.slate};font-size:var(--text-13,13px);font-weight:600}
       th{background:${COLOR.mist};font-size:var(--text-12,12px);text-transform:uppercase;letter-spacing:.04em;color:${COLOR.slate}}
       tbody tr:hover td{background:${COLOR.mist}}
       tr:last-child td{border-bottom:none}
@@ -425,12 +447,13 @@ class DataTable extends BaseElement {
     }));
     const filterInput = this.shadow.querySelector<HTMLInputElement>('.filter');
     filterInput?.addEventListener('input', () => {
+      const caret = filterInput.selectionStart ?? filterInput.value.length;
       this.#filter = filterInput.value;
       this.#page = 1;
       this.renderGrid();
       const next = this.shadow.querySelector<HTMLInputElement>('.filter');
       next?.focus();
-      next?.setSelectionRange(next.value.length, next.value.length);
+      next?.setSelectionRange(caret, caret);
     });
   }
 }
@@ -696,6 +719,11 @@ class Questionnaire extends BaseElement {
     this.query('form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       if (index < panels.length - 1) {
+        const invalid = [...panels[index].querySelectorAll<HTMLElement>('*')].find((el) => {
+          const control = el as unknown as { checkValidity?: () => boolean };
+          return typeof control.checkValidity === 'function' && !control.checkValidity();
+        });
+        if (invalid) return;
         index += 1;
         apply();
       } else {
@@ -842,7 +870,7 @@ class ContextMenu extends BaseElement {
         ke.preventDefault();
       }
     });
-    document.addEventListener('click', close);
+    this.listenDocument('click', close as EventListener);
     this.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') close(); });
     panel?.addEventListener('click', () => close());
   }

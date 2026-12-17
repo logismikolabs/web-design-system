@@ -76,7 +76,7 @@ Link the tokens, import once, then write plain HTML:
 </ll-card>
 ```
 
-Prefer per-component imports? Everything is also exported from the entry point for tree-shaking in bundlers, and `tokens.css` works standalone if you want only the design tokens.
+Prefer per-component imports? Family subpaths (`web-design-system/components/forms.js`) register only that family; the entry point registers everything. `tokens.css` works standalone if you want only the design tokens.
 
 Live demos of buttons, forms, tabs, dialogs, toasts, and more run on the [documentation site](https://logismikolabs.github.io/web-design-system/#showcase).
 

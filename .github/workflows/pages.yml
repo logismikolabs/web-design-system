@@ -7,7 +7,9 @@ on:
       - 'docs/**'
       - 'assets/**'
       - 'src/**'
+      - 'scripts/**'
       - 'tokens.css'
+      - 'package.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

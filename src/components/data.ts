@@ -105,7 +105,7 @@ class AvatarGroup extends BaseElement {
 class Stat extends BaseElement {
   connectedCallback(): void {
     const trend = this.getAttribute('trend');
-    const trendIcon = trend === 'up' ? 'arrow-up' : trend === 'down' ? 'arrow-right' : null;
+    const trendIcon = trend === 'up' ? 'arrow-up' : trend === 'down' ? 'chevron-down' : null;
     this.render(`
       <div class="stat">
         <div class="label"><slot name="label"></slot></div>
@@ -238,9 +238,9 @@ class Timeline extends BaseElement {
 class TreeItem extends BaseElement {
   connectedCallback(): void {
     this.render(`
-      <li>
+      <li role="treeitem" aria-expanded="false">
         <div class="row"><button type="button" class="toggle" aria-expanded="false" aria-label="Toggle branch">${iconSvg('chevron-right', 16)}</button><span class="label"><slot name="label"></slot></span></div>
-        <ul class="children" hidden><slot></slot></ul>
+        <ul class="children" role="group" hidden><slot></slot></ul>
       </li>`, `
       :host{display:block}
       li{list-style:none;font-family:${FONT.sans}}
@@ -262,14 +262,22 @@ class TreeItem extends BaseElement {
     toggle?.addEventListener('click', () => {
       const next = toggle.getAttribute('aria-expanded') !== 'true';
       toggle.setAttribute('aria-expanded', String(next));
+      this.querySelector('li[role="treeitem"]')?.setAttribute('aria-expanded', String(next));
       children?.toggleAttribute('hidden', !next);
+    });
+    this.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Enter' || ke.key === ' ') {
+        toggle?.click();
+        ke.preventDefault();
+      }
     });
   }
 }
 
 class Tree extends BaseElement {
   connectedCallback(): void {
-    this.render('<ul class="tree"><slot></slot></ul>', `
+    this.render('<ul class="tree" role="tree"><slot></slot></ul>', `
       :host{display:block;font-family:${FONT.sans}}
       .tree{list-style:none;margin:0;padding:0}
       ::slotted(*) { display:block; }
@@ -313,8 +321,11 @@ class Carousel extends BaseElement {
 
 class ChartBar extends BaseElement {
   connectedCallback(): void {
-    let data: number[] = [];
-    try { data = JSON.parse(this.getAttribute('data') ?? '[]') as number[]; } catch { data = []; }
+    let parsed: unknown = [];
+    try { parsed = JSON.parse(this.getAttribute('data') ?? '[]'); } catch { parsed = []; }
+    const data = Array.isArray(parsed)
+      ? parsed.map((entry) => (Number.isFinite(Number(entry)) ? Number(entry) : 0))
+      : [];
     const labels = (this.getAttribute('labels') ?? '').split(',').map((s) => s.trim());
     const max = Math.max(1, ...data);
     const bars = data.map((v, i) => {

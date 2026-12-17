@@ -142,17 +142,25 @@ class Tabs extends BaseElement {
     this.addEventListener('keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (ke.key !== 'ArrowRight' && ke.key !== 'ArrowLeft') return;
-      const tabs = [...this.querySelectorAll('ll-tab')];
+      const tabs = [...this.querySelectorAll('ll-tab')].filter((t) => !t.hasAttribute('disabled'));
+      if (tabs.length === 0) return;
       const idx = tabs.findIndex((t) => (t as unknown as Tab).selected);
+      const from = idx === -1 ? 0 : idx;
       const next = ke.key === 'ArrowRight'
-        ? tabs[(idx + 1) % tabs.length]
-        : tabs[(idx - 1 + tabs.length) % tabs.length];
+        ? tabs[(from + 1) % tabs.length]
+        : tabs[(from - 1 + tabs.length) % tabs.length];
       if (next) { select(next); ke.preventDefault(); }
     });
     const slot = this.shadow.querySelector('slot[name="tab"]');
     slot?.addEventListener('slotchange', () => {
       const tabs = [...this.querySelectorAll('ll-tab')];
-      if (tabs.length && !tabs.some((t) => (t as unknown as Tab).selected)) tabs[0].setAttribute('selected', '');
+      const active = tabs.find((t) => (t as unknown as Tab).selected) ?? tabs[0];
+      if (active) {
+        if (!(active as unknown as Tab).selected) (active as unknown as Tab).selected = true;
+        const panels = [...this.querySelectorAll('ll-tab-panel')];
+        const idx = tabs.indexOf(active);
+        panels.forEach((p, i) => { (p as unknown as TabPanel).selected = i === idx; });
+      }
     });
   }
 }
@@ -199,6 +207,23 @@ class Menu extends BaseElement {
     this.render('<div role="menu"><slot></slot></div>', `
       :host{display:block;min-width:200px;background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:12px;box-shadow:var(--shadow-card,0 10px 30px rgb(15 23 42 / .08));padding:6px;font-family:${FONT.sans}}
     `);
+    const items = (): HTMLElement[] =>
+      [...this.querySelectorAll<HTMLElement>('ll-menu-item')].filter((el) => !el.hasAttribute('disabled'));
+    const focusItem = (index: number): void => {
+      const list = items();
+      if (list.length === 0) return;
+      const wrapped = (index + list.length) % list.length;
+      list[wrapped]?.shadowRoot?.querySelector<HTMLElement>('a,button')?.focus();
+    };
+    this.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'ArrowDown') { focusItem(0); ke.preventDefault(); }
+      else if (ke.key === 'ArrowUp') { focusItem(-1); ke.preventDefault(); }
+      else if (ke.key === 'Escape') { this.dispatchEvent(new CustomEvent('ll-menu-close', { bubbles: true, composed: true })); }
+    });
+  }
+  close(): void {
+    this.dispatchEvent(new CustomEvent('ll-menu-close', { bubbles: true, composed: true }));
   }
 }
 
@@ -258,7 +283,7 @@ class Dropdown extends BaseElement {
       trigger?.setAttribute('aria-expanded', String(v));
     };
     trigger?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
-    document.addEventListener('click', () => setOpen(false));
+    this.listenDocument('click', () => setOpen(false));
     this.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Escape') { setOpen(false); trigger?.focus(); }
     });

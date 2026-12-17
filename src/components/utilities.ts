@@ -116,28 +116,77 @@ class RelativeTime extends BaseElement {
 }
 
 class Include extends BaseElement {
+  #abort: AbortController | null = null;
+  #connected = false;
+
   connectedCallback(): void {
+    this.#connected = true;
     const url = this.getAttribute('url') ?? '';
     if (!url) {
       this.render('<div class="inc"><slot>Nothing to include.</slot></div>', `:host{display:block}`);
       return;
     }
-    fetch(url)
+    let target: URL;
+    try {
+      target = new URL(url, document.baseURI);
+    } catch {
+      this.render('<div class="err"><slot>Invalid include URL.</slot></div>', `:host{display:block;color:${COLOR.slate}}`);
+      return;
+    }
+    if (target.origin !== window.location.origin) {
+      this.render(
+        '<div class="err"><slot>Refusing to include cross-origin content.</slot></div>',
+        `:host{display:block;color:${COLOR.slate}}`,
+      );
+      return;
+    }
+    this.#abort?.abort();
+    this.#abort = new AbortController();
+    const signal = this.#abort.signal;
+    fetch(target, { signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!(res.headers.get('content-type') ?? '').includes('text/html')) {
+          throw new Error('not HTML');
+        }
         return res.text();
       })
       .then((html) => {
-        this.render(`<div class="inc">${html}</div>`, `:host{display:block}`);
+        if (!this.#connected || signal.aborted) return;
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        for (const el of template.content.querySelectorAll('script, iframe, object, embed, link, meta, base')) {
+          el.remove();
+        }
+        for (const el of template.content.querySelectorAll('*')) {
+          for (const attr of [...el.attributes]) {
+            if (/^on/i.test(attr.name) || (/^(href|src|action|formaction)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
+              el.removeAttribute(attr.name);
+            }
+          }
+        }
+        this.render('', `:host{display:block}`);
+        this.shadow.querySelector('style')?.after(template.content);
       })
       .catch(() => {
+        if (!this.#connected || signal.aborted) return;
         this.render('<div class="err"><slot>Could not load content.</slot></div>', `:host{display:block;color:${COLOR.slate}}`);
       });
     this.render('<div class="inc" aria-busy="true"><slot>Loading…</slot></div>', `:host{display:block}`);
   }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#connected = false;
+    this.#abort?.abort();
+    this.#abort = null;
+  }
 }
 
 class ThemeToggle extends BaseElement {
+  #media: MediaQueryList | null = null;
+  #mediaHandler: (() => void) | null = null;
+
   connectedCallback(): void {
     const stored = (() => { try { return localStorage.getItem('ll-theme'); } catch { return null; } })();
     const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -145,11 +194,15 @@ class ThemeToggle extends BaseElement {
     // pins light theme) wins over storage and OS preference on load, so the
     // toggle never flips a deliberately themed page behind the author's back.
     const preset = document.documentElement.dataset.theme;
-    let theme = (preset === 'light' || preset === 'dark' ? preset : null) ?? stored ?? (prefersDark ? 'dark' : 'light');
-    const apply = (next: string) => {
+    const presetTheme = preset === 'light' || preset === 'dark' ? preset : null;
+    let theme = presetTheme ?? stored ?? (prefersDark ? 'dark' : 'light');
+    let userSelected = false;
+    const apply = (next: string, persist: boolean) => {
       theme = next;
       document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('ll-theme', next); } catch { /* ignore */ }
+      if (persist) {
+        try { localStorage.setItem('ll-theme', next); } catch { /* ignore */ }
+      }
       const btn = this.shadow.querySelector('button');
       btn?.setAttribute('aria-pressed', String(next === 'dark'));
       const iconSpan = this.shadow.querySelector('.icon');
@@ -164,8 +217,26 @@ class ThemeToggle extends BaseElement {
       .toggle:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:2px}
       .icon{display:inline-flex}
     `);
-    apply(theme);
-    this.query('button')?.addEventListener('click', () => apply(theme === 'dark' ? 'light' : 'dark'));
+    apply(theme, false);
+    this.#media = window.matchMedia?.('(prefers-color-scheme: dark)') ?? null;
+    this.#mediaHandler = () => {
+      if (userSelected || presetTheme) return;
+      apply(this.#media?.matches ? 'dark' : 'light', false);
+    };
+    this.#media?.addEventListener('change', this.#mediaHandler);
+    this.query('button')?.addEventListener('click', () => {
+      userSelected = true;
+      apply(theme === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    if (this.#media && this.#mediaHandler) {
+      this.#media.removeEventListener('change', this.#mediaHandler);
+    }
+    this.#media = null;
+    this.#mediaHandler = null;
   }
 }
 

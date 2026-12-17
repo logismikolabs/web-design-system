@@ -7,7 +7,7 @@ class Dialog extends BaseElement {
     this.render(`
       <dialog aria-label="${escapeHtml(label)}">
         <div class="head">
-          <span class="title"><slot name="title"></slot></span>
+          <span class="title" id="title"><slot name="title"></slot></span>
           <button type="button" class="close" aria-label="Close dialog">${iconSvg('x', 18)}</button>
         </div>
         <div class="body"><slot></slot></div>
@@ -25,9 +25,28 @@ class Dialog extends BaseElement {
       .close:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:1px}
     `);
     const dialog = this.query('dialog') as HTMLDialogElement | null;
+    const titleSlot = this.query<HTMLSlotElement>('slot[name="title"]');
+    const syncName = (): void => {
+      const hasTitle = (titleSlot?.assignedNodes({ flatten: true }) ?? []).some((n) => n.textContent?.trim());
+      if (hasTitle) {
+        dialog?.setAttribute('aria-labelledby', 'title');
+        dialog?.removeAttribute('aria-label');
+      } else {
+        dialog?.removeAttribute('aria-labelledby');
+        dialog?.setAttribute('aria-label', label);
+      }
+    };
+    titleSlot?.addEventListener('slotchange', syncName);
+    syncName();
     this.query('.close')?.addEventListener('click', () => this.close());
     dialog?.addEventListener('click', (e) => {
       if (e.target === dialog) this.close();
+    });
+    dialog?.addEventListener('close', () => {
+      this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    });
+    dialog?.addEventListener('cancel', () => {
+      this.dispatchEvent(new CustomEvent('ll-cancel', { bubbles: true, composed: true }));
     });
   }
   show(): void {
@@ -43,8 +62,10 @@ class Dialog extends BaseElement {
     const dialog = this.query('dialog') as HTMLDialogElement | null;
     if (!dialog) return;
     if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-    this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    else {
+      dialog.removeAttribute('open');
+      this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    }
   }
 }
 
@@ -54,7 +75,7 @@ class Drawer extends BaseElement {
     const open = this.hasAttribute('open');
     this.render(`
       <div class="scrim" ${open ? '' : 'hidden'}></div>
-      <div class="panel panel--${escapeHtml(side)}" role="dialog" aria-modal="true" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Panel')}" ${open ? '' : 'hidden'}>
+      <div class="panel panel--${escapeHtml(side)}" role="dialog" aria-modal="true" aria-label="${escapeHtml(this.getAttribute('label') ?? 'Panel')}" tabindex="-1" ${open ? '' : 'hidden'}>
         <div class="head"><span class="title"><slot name="title"></slot></span><button type="button" class="close" aria-label="Close panel">${iconSvg('x', 18)}</button></div>
         <div class="body"><slot></slot></div>
       </div>`, `
@@ -74,18 +95,58 @@ class Drawer extends BaseElement {
     `);
     this.query('.close')?.addEventListener('click', () => this.close());
     this.query('.scrim')?.addEventListener('click', () => this.close());
-    this.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') this.close(); });
+    this.addEventListener('keydown', (e) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Escape') {
+        this.close();
+        return;
+      }
+      if (ke.key !== 'Tab') return;
+      const panel = this.query('.panel') as HTMLElement | null;
+      if (!panel || panel.hasAttribute('hidden')) return;
+      const focusable = [
+        ...panel.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => !el.hasAttribute('disabled'));
+      if (focusable.length === 0) {
+        ke.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (ke.shiftKey && document.activeElement === first) {
+        ke.preventDefault();
+        last.focus();
+      } else if (!ke.shiftKey && document.activeElement === last) {
+        ke.preventDefault();
+        first.focus();
+      }
+    });
   }
+  #returnFocus: HTMLElement | null = null;
+  attributeChangedCallback(name: string): void {
+    if (name !== 'open') return;
+    const isOpen = this.hasAttribute('open');
+    this.query('.scrim')?.toggleAttribute('hidden', !isOpen);
+    this.query('.panel')?.toggleAttribute('hidden', !isOpen);
+    if (isOpen) {
+      const panel = this.query('.panel') as HTMLElement | null;
+      const first = panel?.querySelector<HTMLElement>('button, [href], input, select, textarea');
+      (first ?? panel)?.focus();
+    }
+  }
+  static get observedAttributes(): string[] { return ['open']; }
   open(): void {
+    this.#returnFocus = document.activeElement as HTMLElement | null;
     this.setAttribute('open', '');
-    this.query('.scrim')?.removeAttribute('hidden');
-    this.query('.panel')?.removeAttribute('hidden');
   }
   close(): void {
     this.removeAttribute('open');
-    this.query('.scrim')?.setAttribute('hidden', '');
-    this.query('.panel')?.setAttribute('hidden', '');
     this.dispatchEvent(new CustomEvent('ll-close', { bubbles: true, composed: true }));
+    this.#returnFocus?.focus();
+    this.#returnFocus = null;
   }
 }
 
@@ -112,8 +173,12 @@ class Popover extends BaseElement {
       trigger?.setAttribute('aria-expanded', String(v));
     };
     trigger?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
-    document.addEventListener('click', () => setOpen(false));
-    this.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { setOpen(false); trigger?.focus(); } });
+    this.listenDocument('click', () => setOpen(false));
+    this.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key !== 'Escape') return;
+      setOpen(false);
+      trigger?.focus();
+    });
   }
 }
 
@@ -127,12 +192,12 @@ class Tooltip extends BaseElement {
       </span>`, `
       :host{display:inline-block}
       .wrap{position:relative;display:inline-flex}
-      .tip{position:absolute;z-index:var(--z-overlay,200);background:${COLOR.deep};color:${COLOR.surface};font-family:${FONT.sans};font-size:var(--text-13,13px);line-height:1.45;padding:8px 12px;border-radius:8px;max-width:240px;opacity:0;pointer-events:none;transition:opacity .15s ease;white-space:normal}
+      .tip{position:absolute;z-index:var(--z-overlay,200);background:${COLOR.deep};color:${COLOR.surface};font-family:${FONT.sans};font-size:var(--text-13,13px);line-height:1.45;padding:8px 12px;border-radius:8px;max-width:240px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s;white-space:normal}
       .tip--top{bottom:calc(100% + 8px);left:50%;transform:translateX(-50%)}
       .tip--bottom{top:calc(100% + 8px);left:50%;transform:translateX(-50%)}
       .tip--left{right:calc(100% + 8px);top:50%;transform:translateY(-50%)}
       .tip--right{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
-      .wrap:hover .tip,.wrap:focus-within .tip{opacity:1}
+      .wrap:hover .tip,.wrap:focus-within .tip{opacity:1;visibility:visible}
       .tip:empty{display:none}
     `);
   }
@@ -147,8 +212,8 @@ class HoverCard extends BaseElement {
       </span>`, `
       :host{display:inline-block}
       .wrap{position:relative;display:inline-flex}
-      .card{position:absolute;top:calc(100% + 10px);left:0;z-index:var(--z-overlay,200);width:min(320px,80vw);background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:14px;box-shadow:var(--shadow-card,0 10px 30px rgb(15 23 42 / .08));padding:16px;font-family:${FONT.sans};line-height:1.55;opacity:0;pointer-events:none;transition:opacity .15s ease}
-      .wrap:hover .card,.wrap:focus-within .card{opacity:1;pointer-events:auto}
+      .card{position:absolute;top:calc(100% + 10px);left:0;z-index:var(--z-overlay,200);width:min(320px,80vw);background:${COLOR.surface};border:1px solid ${COLOR.line};border-radius:14px;box-shadow:var(--shadow-card,0 10px 30px rgb(15 23 42 / .08));padding:16px;font-family:${FONT.sans};line-height:1.55;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s}
+      .wrap:hover .card,.wrap:focus-within .card{opacity:1;visibility:visible;pointer-events:auto}
     `);
   }
 }
@@ -165,23 +230,30 @@ class CommandMenu extends BaseElement {
       dialog::backdrop{background:rgba(11,18,32,.55)}
       .search{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid ${COLOR.line};color:${COLOR.slate}}
       .search input{flex:1;border:none;font:inherit;font-size:var(--text-15,15px);color:${COLOR.ink};background:none}
-      .search input:focus{outline:none}
+      .search input:focus-visible{outline:2px solid ${COLOR.tealDark};outline-offset:-2px;border-radius:6px}
       .results{padding:8px;max-height:320px;overflow-y:auto}
       ::slotted(a),::slotted(button){display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:none;background:none;font:inherit;font-weight:600;color:${COLOR.ink};text-decoration:none;cursor:pointer;text-align:left}
       ::slotted(a:hover),::slotted(button:hover){background:${COLOR.mist}}
     `);
     const dialog = this.query('dialog') as HTMLDialogElement | null;
     const input = this.query<HTMLInputElement>('input');
-    input?.addEventListener('input', () => {
-      const q = input.value.toLowerCase();
-      for (const el of this.querySelectorAll('a,button')) {
-        (el as HTMLElement).style.display = el.textContent?.toLowerCase().includes(q) ? '' : 'none';
+    const onFilter = () => {
+      const q = (input?.value ?? '').toLowerCase();
+      for (const el of this.querySelectorAll<HTMLElement>('a,button,ll-menu-item')) {
+        el.style.display = el.textContent?.toLowerCase().includes(q) ? '' : 'none';
       }
-    });
+    };
+    input?.addEventListener('input', onFilter);
     input?.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter') {
-        const first = [...this.querySelectorAll<HTMLElement>('a,button')].find((el) => el.style.display !== 'none');
-        first?.click();
+        const first = [...this.querySelectorAll<HTMLElement>('a,button,ll-menu-item')].find((el) => el.style.display !== 'none');
+        if (first) {
+          if (first.tagName === 'LL-MENU-ITEM') {
+            (first.shadowRoot?.querySelector('a,button') as HTMLElement | null)?.click();
+          } else {
+            first.click();
+          }
+        }
         this.close();
       }
     });
@@ -266,8 +338,10 @@ class SplitPanel extends BaseElement {
       divider.setAttribute('aria-valuenow', String(Math.round(clamped)));
     };
     divider?.addEventListener('pointerdown', (e) => { dragging = true; (e as PointerEvent).preventDefault(); });
-    document.addEventListener('pointermove', (e) => { if (dragging) move((e as PointerEvent).clientX); });
-    document.addEventListener('pointerup', () => { dragging = false; });
+    const onMove = (e: PointerEvent) => { if (dragging) move(e.clientX); };
+    const onUp = () => { dragging = false; };
+    this.listenDocument('pointermove', onMove as EventListener);
+    this.listenDocument('pointerup', onUp);
     divider?.addEventListener('keydown', (e) => {
       const ke = e as KeyboardEvent;
       const current = Number.parseInt(divider.getAttribute('aria-valuenow') ?? '50', 10);

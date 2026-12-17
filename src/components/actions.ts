@@ -181,7 +181,7 @@ class SplitButton extends BaseElement {
     };
     toggle?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
     main?.addEventListener('click', () => this.dispatchEvent(new CustomEvent('ll-action', { bubbles: true, composed: true })));
-    document.addEventListener('click', () => setOpen(false));
+    this.listenDocument('click', () => setOpen(false));
     this.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') setOpen(false); });
   }
 }

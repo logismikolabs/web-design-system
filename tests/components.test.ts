@@ -390,6 +390,40 @@ describe('interactive behaviour', () => {
     el.remove();
   });
 
+  it('honors the type attribute and exposes native validity', () => {
+    const el = render('ll-input', { label: 'Email', type: 'email', required: '', name: 'email' }) as unknown as {
+      checkValidity(): boolean;
+      shadowRoot: ShadowRoot;
+    };
+    expect(el.shadowRoot.querySelector('input')!.getAttribute('type')).toBe('email');
+    expect(el.checkValidity()).toBe(false);
+    el.shadowRoot.querySelector('input')!.value = 'not-an-email';
+    expect(el.checkValidity()).toBe(false);
+    el.shadowRoot.querySelector('input')!.value = 'ada@example.com';
+    expect(el.checkValidity()).toBe(true);
+    el.remove();
+  });
+
+  it('collects slotted control values when the form submits', () => {
+    const el = render('ll-form', {}, '<ll-input name="person" label="Name" value="Ada"></ll-input>');
+    let formData: FormData | undefined;
+    el.addEventListener('ll-submit', (e) => { formData = (e as CustomEvent).detail.formData; });
+    el.shadowRoot!.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(formData?.get('person')).toBe('Ada');
+    el.remove();
+  });
+
+  it('drawer reacts to the open attribute', () => {
+    const el = render('ll-drawer', { label: 'Filters' }, 'Body');
+    const panel = el.shadowRoot!.querySelector('.panel')!;
+    expect(panel.hasAttribute('hidden')).toBe(true);
+    el.setAttribute('open', '');
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    el.removeAttribute('open');
+    expect(panel.hasAttribute('hidden')).toBe(true);
+    el.remove();
+  });
+
   it('context menu opens on contextmenu event', () => {
     const el = render('ll-context-menu', {}, '<span slot="trigger">Right-click me</span><ll-menu><ll-menu-item>Copy</ll-menu-item></ll-menu>');
     const target = el.shadowRoot!.querySelector('.target')!;

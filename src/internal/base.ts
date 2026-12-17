@@ -41,10 +41,24 @@ export const FONT = {
  */
 export abstract class BaseElement extends HTMLElement {
   protected shadow: ShadowRoot;
+  #documentListeners: Array<[string, EventListener]> = [];
 
   constructor() {
     super();
     this.shadow = this.attachShadow({ mode: 'open' });
+  }
+
+  /** Add a document-level listener that is removed automatically on disconnect. */
+  protected listenDocument(type: string, handler: EventListener): void {
+    document.addEventListener(type, handler);
+    this.#documentListeners.push([type, handler]);
+  }
+
+  disconnectedCallback(): void {
+    for (const [type, handler] of this.#documentListeners) {
+      document.removeEventListener(type, handler);
+    }
+    this.#documentListeners = [];
   }
 
   protected render(html: string, css: string): void {
@@ -73,7 +87,7 @@ export function attachInternals(el: HTMLElement): ElementInternals | null {
   }
 }
 
-export function setFormValue(internals: ElementInternals | null, value: string | null): void {
+export function setFormValue(internals: ElementInternals | null, value: string | FormData | null): void {
   try {
     internals?.setFormValue(value);
   } catch {

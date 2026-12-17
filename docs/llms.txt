@@ -1,6 +1,6 @@
 # web-design-system
 
-> 150+ ready-to-use web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections. Zero dependencies, framework-free Custom Elements on brand tokens.
+> 180 ready-to-use web components in the Logismiko Labs design system: buttons, forms, overlays, navigation, data display, layout, and page sections. Zero dependencies, framework-free Custom Elements on brand tokens.
 
 - Repository: https://github.com/logismikolabs/web-design-system
 - Documentation: https://logismikolabs.github.io/web-design-system/

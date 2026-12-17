@@ -31,6 +31,7 @@ class TextInputBase extends HTMLElement {
   protected internals: ElementInternals | null;
   protected input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null = null;
   protected optionsObserver: MutationObserver | null = null;
+  #initialized = false;
 
   constructor() {
     super();
@@ -41,6 +42,11 @@ class TextInputBase extends HTMLElement {
   protected controlType(): string { return 'text'; }
   protected controlTag(): string { return 'input'; }
   protected extraAttributes(): string { return ''; }
+  protected declaredType(): string {
+    const explicit = this.getAttribute('type');
+    const allowed = ['text', 'email', 'url', 'tel', 'password', 'search', 'number', 'date', 'time', 'datetime-local', 'color'];
+    return explicit && allowed.includes(explicit) ? explicit : this.controlType();
+  }
   protected innerControl(): string {
     if (this.controlTag() === 'textarea') {
       return `<textarea id="c" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} rows="${escapeHtml(this.getAttribute('rows') ?? '4')}"></textarea>`;
@@ -48,10 +54,17 @@ class TextInputBase extends HTMLElement {
     if (this.controlTag() === 'select') {
       return `<select id="c" name="${escapeHtml(this.getAttribute('name') ?? '')}" ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''}></select>`;
     }
-    return `<input id="c" type="${this.controlType()}" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" value="${escapeHtml(this.getAttribute('value') ?? '')}" ${this.extraAttributes()} ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} ${this.hasAttribute('readonly') ? 'readonly' : ''}>`;
+    return `<input id="c" type="${this.declaredType()}" name="${escapeHtml(this.getAttribute('name') ?? '')}" placeholder="${escapeHtml(this.getAttribute('placeholder') ?? '')}" value="${escapeHtml(this.getAttribute('value') ?? '')}" ${this.extraAttributes()} ${this.hasAttribute('disabled') ? 'disabled' : ''} ${this.hasAttribute('required') ? 'required' : ''} ${this.hasAttribute('readonly') ? 'readonly' : ''}>`;
   }
 
   connectedCallback(): void {
+    if (this.#initialized) {
+      if (this.optionsObserver && this.input instanceof HTMLSelectElement) {
+        this.optionsObserver.observe(this, { childList: true });
+      }
+      this.pushFormValue();
+      return;
+    }
     errorIdCounter += 1;
     const errorId = `err-${errorIdCounter}`;
     const labelText = this.getAttribute('label') ?? '';
@@ -72,6 +85,34 @@ class TextInputBase extends HTMLElement {
     this.syncValue();
     this.input?.addEventListener('input', () => this.onInput());
     this.input?.addEventListener('blur', () => this.validate());
+    this.#initialized = true;
+  }
+
+  attributeChangedCallback(name: string): void {
+    if (!this.#initialized || !this.input) return;
+    if (name === 'value') {
+      const isFile = this.input instanceof HTMLInputElement && this.input.type === 'file';
+      const value = this.getAttribute('value');
+      if (value !== null && !isFile) this.input.value = value;
+      this.pushFormValue();
+    } else if (name === 'disabled') {
+      this.input.toggleAttribute('disabled', this.hasAttribute('disabled'));
+    } else if (name === 'placeholder') {
+      this.input.setAttribute('placeholder', this.getAttribute('placeholder') ?? '');
+    } else if (name === 'name') {
+      this.input.setAttribute('name', this.getAttribute('name') ?? '');
+    }
+  }
+
+  formResetCallback(): void {
+    if (!this.input) return;
+    this.input.value = this.getAttribute('value') ?? '';
+    this.pushFormValue();
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.toggleAttribute('disabled', disabled);
+    this.input?.toggleAttribute('disabled', disabled);
   }
 
   // Slotted <option> elements do not render inside a shadow-root <select>
@@ -109,6 +150,52 @@ class TextInputBase extends HTMLElement {
 
   protected pushFormValue(): void {
     setFormValue(this.internals, this.input && 'value' in this.input ? (this.input.value || null) : null);
+    this.syncValidity();
+  }
+
+  protected syncValidity(): void {
+    const el = this.input as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+    if (!el || !('validity' in el) || !this.internals) return;
+    try {
+      if (el.validity.valid) {
+        this.internals.setValidity({});
+      } else {
+        this.internals.setValidity(
+          {
+            valueMissing: el.validity.valueMissing,
+            typeMismatch: el.validity.typeMismatch,
+            patternMismatch: el.validity.patternMismatch,
+            tooLong: el.validity.tooLong,
+            tooShort: el.validity.tooShort,
+            rangeUnderflow: el.validity.rangeUnderflow,
+            rangeOverflow: el.validity.rangeOverflow,
+            stepMismatch: el.validity.stepMismatch,
+            badInput: el.validity.badInput,
+            customError: el.validity.customError,
+          },
+          el.validationMessage,
+          el,
+        );
+      }
+    } catch {
+      // ElementInternals validity is progressive enhancement.
+    }
+  }
+
+  checkValidity(): boolean {
+    return this.validate();
+  }
+
+  get name(): string {
+    return this.getAttribute('name') ?? '';
+  }
+
+  get formValue(): string | FormData | null {
+    const input = this.input as HTMLInputElement | null;
+    if (input instanceof HTMLInputElement && input.type === 'checkbox') {
+      return input.checked ? input.value || 'on' : null;
+    }
+    return this.input && 'value' in this.input ? (this.input.value || null) : null;
   }
 
   protected onInput(): void {
@@ -116,9 +203,10 @@ class TextInputBase extends HTMLElement {
     this.clearError();
   }
 
-  protected validate(): void {
+  protected validate(): boolean {
     const el = this.input as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
-    if (!el || !('validity' in el)) return;
+    if (!el || !('validity' in el)) return true;
+    this.syncValidity();
     const errorEl = this.shadow.querySelector('.error') as HTMLElement | null;
     if (!el.validity.valid) {
       el.setAttribute('aria-invalid', 'true');
@@ -126,9 +214,10 @@ class TextInputBase extends HTMLElement {
         errorEl.textContent = el.validationMessage;
         errorEl.classList.add('show');
       }
-    } else {
-      this.clearError();
+      return false;
     }
+    this.clearError();
+    return true;
   }
 
   protected clearError(): void {
@@ -136,7 +225,6 @@ class TextInputBase extends HTMLElement {
     this.shadow.querySelector('.error')?.classList.remove('show');
   }
 
-  attributeChangedCallback(): void { /* initial sync happens in connectedCallback */ }
   static get observedAttributes(): string[] { return ['value', 'disabled', 'placeholder', 'name']; }
 }
 
@@ -264,7 +352,7 @@ class Select extends BaseElement {
       }
     };
     trigger?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!open); });
-    document.addEventListener('click', () => setOpen(false));
+    this.listenDocument('click', () => setOpen(false));
     this.addEventListener('keydown', (e) => {
       const ke = e as KeyboardEvent;
       if (ke.key === 'Escape') { setOpen(false); trigger?.focus(); }
@@ -361,7 +449,7 @@ class Combobox extends BaseElement {
         }
       }
     });
-    document.addEventListener('click', () => setOpen(false));
+    this.listenDocument('click', () => setOpen(false));
     this.addEventListener('click', (e) => {
       const opt = (e as MouseEvent).composedPath().find((n) => (n as Element)?.tagName === 'LL-OPTION') as unknown as Option | undefined;
       if (!opt || !input) return;
@@ -409,6 +497,12 @@ class CheckboxBase extends TextInputBase {
   protected override pushFormValue(): void {
     const input = this.input as HTMLInputElement | null;
     setFormValue(this.internals, input?.checked ? (input.value || 'on') : null);
+    this.syncValidity();
+  }
+  syncChecked(): void {
+    const input = this.input as HTMLInputElement | null;
+    if (input) input.checked = this.hasAttribute('checked');
+    this.pushFormValue();
   }
 }
 class Checkbox extends CheckboxBase { protected controlType(): string { return 'checkbox'; } }
@@ -427,6 +521,8 @@ class Radio extends CheckboxBase {
 class RadioGroup extends BaseElement {
   connectedCallback(): void {
     this.render('<slot></slot>', `:host{display:block} ::slotted(*) { margin: 0; }`);
+    const role = this.getAttribute('role') ?? 'radiogroup';
+    this.setAttribute('role', role);
     const name = this.getAttribute('name') ?? '';
     if (name) {
       for (const el of this.querySelectorAll('ll-radio')) el.setAttribute('name', name);
@@ -436,7 +532,9 @@ class RadioGroup extends BaseElement {
     this.addEventListener('ll-radio-select', (e) => {
       const selected = (e as CustomEvent).detail?.radio as Element | undefined;
       for (const el of this.querySelectorAll('ll-radio')) {
-        if (el !== selected) el.removeAttribute('checked');
+        const isSelected = el === selected;
+        el.toggleAttribute('checked', isSelected);
+        (el as unknown as { syncChecked(): void }).syncChecked?.();
       }
     });
   }
@@ -497,6 +595,10 @@ class Rating extends BaseElement {
       setFormValue(this.#internals, value ? String(value) : null);
       if (root) root.innerHTML = draw();
       root?.querySelectorAll('.star').forEach((b) => b.addEventListener('click', onClick));
+      if (emit) {
+        const active = root?.querySelector<HTMLElement>(`.star[data-value="${Math.max(1, value)}"]`);
+        active?.focus();
+      }
       if (emit) this.dispatchEvent(new CustomEvent('ll-change', { bubbles: true, composed: true, detail: { value } }));
     };
     const onClick = (e: Event) => apply(Number.parseInt((e.currentTarget as HTMLElement).dataset.value ?? '0', 10), true);
@@ -505,8 +607,6 @@ class Rating extends BaseElement {
       const ke = e as KeyboardEvent;
       if (ke.key === 'ArrowRight' || ke.key === 'ArrowUp') { apply(value + 1, true); ke.preventDefault(); }
       if (ke.key === 'ArrowLeft' || ke.key === 'ArrowDown') { apply(value - 1, true); ke.preventDefault(); }
-      const active = root.querySelector<HTMLElement>('.star:focus');
-      active?.focus();
     });
     setFormValue(this.#internals, value ? String(value) : null);
   }
@@ -525,21 +625,60 @@ class FileUpload extends TextInputBase {
     const names = this.shadow.querySelector('.file-names');
     if (names && input) names.textContent = [...input.files ?? []].map((f) => f.name).join(', ');
   }
-  protected override pushFormValue(): void {
+  override get formValue(): string | FormData | null {
     const input = this.input as HTMLInputElement | null;
-    if (input?.files?.length) setFormValue(this.internals, input.files[0].name);
+    if (!input?.files?.length) return null;
+    const data = new FormData();
+    const name = this.getAttribute('name') ?? 'file';
+    for (const file of input.files) data.append(name, file, file.name);
+    return data;
+  }
+  protected override pushFormValue(): void {
+    setFormValue(this.internals, this.formValue);
+    this.syncValidity();
   }
 }
 
 class Form extends BaseElement {
   connectedCallback(): void {
-    this.render('<form><slot></slot></form>', `:host{display:block} form{display:grid;gap:var(--space-4,1rem)}`);
+    this.render('<form novalidate><slot></slot></form>', `:host{display:block} form{display:grid;gap:var(--space-4,1rem)}`);
     const form = this.shadow.querySelector('form');
+    const controls = () =>
+      [...this.querySelectorAll<HTMLElement>('*')].filter(
+        (el) =>
+          typeof (el as unknown as { checkValidity?: unknown }).checkValidity === 'function' &&
+          Boolean((el as unknown as { name?: string }).name),
+      );
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
-      let data: FormData | null = null;
-      try { data = new FormData(form); } catch { data = null; }
-      this.dispatchEvent(new CustomEvent('ll-submit', { bubbles: true, composed: true, detail: { formData: data } }));
+      let valid = true;
+      for (const control of controls()) {
+        valid = (control as unknown as { checkValidity(): boolean }).checkValidity() && valid;
+      }
+      if (!valid) {
+        this.dispatchEvent(new CustomEvent('ll-invalid', { bubbles: true, composed: true }));
+        return;
+      }
+      const formData = new FormData();
+      for (const control of controls()) {
+        const name = (control as unknown as { name: string }).name;
+        const value = (control as unknown as { formValue: string | FormData | null }).formValue;
+        if (value instanceof FormData) {
+          for (const [key, entry] of value) formData.append(key, entry);
+        } else if (value !== null && value !== undefined) {
+          formData.append(name, value);
+        }
+      }
+      this.dispatchEvent(
+        new CustomEvent('ll-submit', { bubbles: true, composed: true, detail: { formData } }),
+      );
+    });
+    this.addEventListener('click', (e) => {
+      const path = (e as MouseEvent).composedPath();
+      const button = path.find(
+        (n) => (n as Element)?.tagName === 'LL-BUTTON',
+      ) as Element | undefined;
+      if (button?.getAttribute('type') === 'submit' && form) form.requestSubmit();
     });
   }
 }

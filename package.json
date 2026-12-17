@@ -1,8 +1,9 @@
 {
   "name": "web-design-system",
   "version": "0.1.0",
-  "description": "150+ ready-to-use web components in the Logismiko Labs design system. Zero dependencies, framework-free Custom Elements on brand tokens.",
+  "description": "180 ready-to-use web components in the Logismiko Labs design system. Zero dependencies, framework-free Custom Elements on brand tokens.",
   "type": "module",
+  "sideEffects": true,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -12,8 +13,14 @@
     },
     "./tokens.css": "./tokens.css",
     "./dist/tokens.css": "./dist/tokens.css",
-    "./components/*.js": "./dist/components/*.js",
-    "./internal/*.js": "./dist/internal/*.js"
+    "./components/*.js": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./internal/*.js": {
+      "types": "./dist/internal/*.d.ts",
+      "default": "./dist/internal/*.js"
+    }
   },
   "files": [
     "dist",
@@ -21,7 +28,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc && cp src/tokens.css dist/tokens.css",
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/tokens.css','dist/tokens.css')\"",
     "prepublishOnly": "npm run typecheck && npm run build && npm test",
     "test": "vitest run",
     "test:visual": "npm run build && node scripts/visual-audit.mjs",
@@ -48,7 +55,7 @@
     "url": "https://github.com/logismikolabs/web-design-system/issues"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.11.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

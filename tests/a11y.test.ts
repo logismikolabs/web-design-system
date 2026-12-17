@@ -33,6 +33,11 @@ describe('accessibility', () => {
       ['ll-tabs', {}, '[role="tablist"]'],
       ['ll-dialog', { label: 'Confirm' }, 'dialog'],
       ['ll-slider', { label: 'Budget', value: '10' }, 'input'],
+      ['ll-menu', {}, '[role="menu"]'],
+      ['ll-radio-group', { label: 'Plan' }, '[role="radiogroup"]'],
+      ['ll-tree', {}, '[role="tree"]'],
+      ['ll-toast', { variant: 'danger' }, '[role="alert"]'],
+      ['ll-toast', { variant: 'success' }, '[role="status"]'],
     ];
     for (const [tag, attrs, selector] of cases) {
       const el = document.createElement(tag);
@@ -41,7 +46,11 @@ describe('accessibility', () => {
         el.innerHTML = '<ll-tab slot="tab" selected>One</ll-tab><ll-tab-panel slot="panel" selected>Panel</ll-tab-panel>';
       }
       document.body.appendChild(el);
-      expect(el.shadowRoot!.querySelector(selector), tag).not.toBeNull();
+      if (tag === 'll-radio-group') {
+        expect(el.getAttribute('role'), tag).toBe('radiogroup');
+      } else {
+        expect(el.shadowRoot!.querySelector(selector), tag).not.toBeNull();
+      }
       el.remove();
     }
   });

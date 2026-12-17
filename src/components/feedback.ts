@@ -55,8 +55,9 @@ class Toast extends BaseElement {
   #timer: ReturnType<typeof setTimeout> | undefined;
   connectedCallback(): void {
     const variant = safeClassName(this.getAttribute('variant'), 'info');
+    const role = variant === 'danger' || variant === 'warning' ? 'alert' : 'status';
     this.render(`
-      <div class="toast toast--${variant}">
+      <div class="toast toast--${variant}" role="${role}">
         <span class="icon">${iconSvg(TONE_ICONS[variant] ?? 'info', 18)}</span>
         <span class="text"><slot></slot></span>
         <button type="button" class="close" aria-label="Dismiss notification">${iconSvg('x', 14)}</button>
